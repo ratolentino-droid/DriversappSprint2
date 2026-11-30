@@ -85,6 +85,11 @@
       display: flex;
       flex-direction: column;
     }
+    #battery-saving-status:not(.hidden) + #pending-locations:not(.hidden) {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+    }
+
     .custom-scrollbar::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -180,7 +185,7 @@
     <div id="toastNotification" onclick="handleToastClick()" class="absolute top-4 left-1/2 transform -translate-x-1/2 z-[100] bg-slate-800 text-white px-4 py-3 rounded-xl shadow-2xl flex items-start space-x-3 transition-all duration-300 opacity-0 pointer-events-none w-[90%] max-w-[360px] cursor-pointer hover:bg-slate-700 border border-slate-700">
       <div class="mt-0.5 shrink-0">
         <div class="bg-blue-500 w-7 h-7 rounded-full flex items-center justify-center shadow-inner">
-          <i class="fa-solid fa-truck-fast text-white text-[10px]"></i>
+          <i id="toastIcon" aria-hidden="true" class="fa-solid fa-truck-fast text-white text-[10px]"></i>
         </div>
       </div>
       <div class="flex-1 min-w-0">
@@ -211,6 +216,15 @@
         </div>
         <div class="px-4 pb-2 flex-1 overflow-y-auto custom-scrollbar">
           <div class="text-white/50 text-[10px] font-bold mb-3 uppercase tracking-widest px-1">Notifications</div>
+          <div id="battery-saving-os-notification" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg" role="status">
+            <div class="flex items-start gap-3">
+              <i class="fa-solid fa-battery-quarter mt-0.5 text-amber-300" aria-hidden="true"></i>
+              <div>
+                <p class="text-sm font-bold text-white">Battery Saving Enabled</p>
+                <p id="battery-saving-os-interval" class="mt-1 text-xs text-slate-400"></p>
+              </div>
+            </div>
+          </div>
           <div id="persistent-notification" onclick="launchAppFromShade()" class="bg-slate-800/80 rounded-2xl p-4 shadow-lg border border-slate-700 cursor-pointer hover:bg-slate-750 transition active:scale-95">
             <div class="flex justify-between items-center mb-2">
               <div class="flex items-center space-x-2">
@@ -474,17 +488,26 @@
               </div>
             </div>
           </div>
-          <p id="pending-locations" class="hidden mb-3 text-xs text-slate-600" role="status">
-            Pending locations: <span id="pending-location-count" class="font-semibold tabular-nums"></span>
-          </p>
           <button onclick="syncSettings()" id="btn-sync-settings" class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#2a5d71] hover:bg-[#41869e] text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center space-x-2 text-sm">
             <i class="fa-solid fa-rotate"></i>
             <span>Sync Settings</span>
           </button>
-          <div id="battery-saving-status" class="hidden mt-3 space-y-1 text-xs text-amber-800" role="status">
-            <p class="font-bold">Battery Saving Enabled</p>
-            <p id="battery-saving-threshold"></p>
-            <p id="battery-saving-interval"></p>
+          <div id="battery-saving-status" class="hidden mt-3 text-xs text-amber-800" role="status">
+            <div class="flex items-start gap-2">
+              <i class="fa-solid fa-battery-quarter w-4 shrink-0 pt-0.5 text-center text-amber-700" aria-hidden="true"></i>
+              <div class="space-y-1">
+                <p class="font-bold">Battery Saving Enabled</p>
+                <p id="battery-saving-threshold"></p>
+                <p id="battery-saving-interval"></p>
+              </div>
+            </div>
+          </div>
+          <div id="pending-locations" class="hidden mt-3 text-xs text-slate-600" role="status">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-location-dot w-4 shrink-0 text-center" aria-hidden="true"></i>
+              <span>Pending locations</span>
+              <span id="pending-location-count" class="ml-auto font-semibold tabular-nums"></span>
+            </div>
           </div>
           <p id="sync-settings-status" class="mt-2 text-xs text-slate-500 empty:hidden" role="status"></p>
         </div>
@@ -1115,6 +1138,7 @@
           <option value="RTM-105">RTM-105 (Last Sync)</option>
           <option value="RTM-106">RTM-106 (Drop-Off Completion Notifications)</option>
           <option value="RTM-108">RTM-108 (Pending Locations)</option>
+          <option value="RTM-109">RTM-109 (Battery Saving Notification)</option>
         </select>
       </div>
 
@@ -1238,6 +1262,8 @@
     let activeToastTripId = null;
     let activeOsPushTripId = null;
     let toastTimeout = null;
+    let isUisToastPreview = false;
+    let isUisBatteryDrawerPreview = false;
     let osPushTimeout = null;
     let statusTransitionSequence = 0;
 
@@ -3007,21 +3033,28 @@
       renderNotifications();
     }
 
-    function showToast(title, msg, tripId = null) {
+    function showToast(title, msg, tripId = null, preview = false, icon = "fa-truck-fast text-white") {
       const toast = document.getElementById('toastNotification');
       document.getElementById('toastTitle').innerText = title;
       document.getElementById('toastMessage').innerText = msg;
+      document.getElementById('toastIcon').className = 'fa-solid text-[10px] ' + icon;
       activeToastTripId = tripId;
+      isUisToastPreview = preview;
 
       toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
       toast.classList.add('opacity-100', 'translate-y-0');
       if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
-        activeToastTripId = null;
-        toastTimeout = null;
-      }, 4500);
+      toastTimeout = preview ? null : setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('toastNotification');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = null;
+      activeToastTripId = null;
+      isUisToastPreview = false;
     }
 
     function showSimulatedPushNotification(notification) {
@@ -3046,11 +3079,9 @@
 
     function handleToastClick() {
       if (activeToastTripId) {
-        const toast = document.getElementById('toastNotification');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
-        openTrip(activeToastTripId);
-        activeToastTripId = null;
+        const tripId = activeToastTripId;
+        hideToast();
+        openTrip(tripId);
       }
     }
 
@@ -3233,7 +3264,7 @@
     }
     
 
-    const DEMO_DEVICE_ID = '359881234567890';
+    const DEMO_DEVICE_ID = 'TMX359881237890';
     const REPORTING_MODE_EXAMPLES = {
       time: 'Time-Based · 15 min',
       distance: 'Distance-Based · 200 m',
@@ -3339,15 +3370,28 @@
       return state.batteryLevel <= DEMO_LOW_BATTERY_THRESHOLD;
     }
 
+    function showBatterySavingToast(preview = false) {
+      showToast('Battery Saving Enabled', 'Reporting every ' + DEMO_LOW_BATTERY_INTERVAL + ' min', null, preview, 'fa-battery-quarter text-amber-300');
+    }
+
     function updateDemoPower(level = state.batteryLevel) {
+      isUisBatteryDrawerPreview = false;
+      const wasSaving = isBatterySaving();
       state.batteryLevel = Number(level);
       state.isCharging = document.getElementById('demo-charging').checked;
       document.getElementById('demo-battery-value').textContent = state.batteryLevel + '%';
       renderReportingSettings();
+      if (!wasSaving && isBatterySaving()) showBatterySavingToast();
+    }
+
+    function renderBatterySavingDrawer() {
+      document.getElementById('battery-saving-os-notification').classList.toggle('hidden', !isBatterySaving() && !isUisBatteryDrawerPreview);
+      document.getElementById('battery-saving-os-interval').textContent = 'Reporting every ' + DEMO_LOW_BATTERY_INTERVAL + ' min';
     }
 
     function renderReportingSettings() {
       const saving = isBatterySaving();
+      renderBatterySavingDrawer();
       document.querySelector('#reporting-status span').textContent = REPORTING_MODE_EXAMPLES[state.reportingMode];
       const status = document.getElementById('battery-saving-status');
       status.classList.toggle('hidden', !saving);
@@ -3650,6 +3694,7 @@
       "Driver's App Icon": "#launcher-tmex-app",
       "Notification Shade": "#notification-shade",
       "Persistent OS Notification": "#persistent-notification",
+      "Battery Saving Drawer Notification": "#battery-saving-os-notification",
       "Push Notification Alert": "#os-push-notification",
       "SMS App Icon": "#launcher-sms-app",
       "SMS Message Thread Link": "#view-sms-list .p-4.border-b",
@@ -3836,6 +3881,7 @@
 
     const RTM_MAPPING = {
       "RTM-108": { "TMEx Settings": ["Pending Locations"] },
+      "RTM-109": { "Android Launcher": ["Battery Saving Drawer Notification"], "TMEx Settings": ["Battery Saving Notification"] },
       "RTM-075-01": { "Menu": ["Trip Navigation Link"] },
       "RTM-075-02": { "Menu": ["Count badge"] },
       "RTM-093": { "Menu": ["Settings Gear Icon"] },
@@ -3904,6 +3950,16 @@
             qaNotes: "Verify Drop-Off Completed title and ePOD message appear without changing the existing launcher notification layout.",
             design: { spacing: "48px from top; 16px side insets; 12px padding; 6px below metadata row", rounded: "16px with translucent border and shadow", typography: "14px bold title; 11px message; 10px bold uppercase app label; 9px timestamp" },
             colors: [{label: "Card base at 95% opacity", value: "#ffffff"}, {label: "Title", value: "#1e293b"}, {label: "Message", value: "#475569"}]
+          },
+          "Battery Saving Drawer Notification": {
+            type: "Persistent device notification",
+            description: "Show Battery Saving Enabled and the active reporting interval in the device notification drawer while Battery Saving is active.",
+            behavior: "Post one persistent entry at or below the configured threshold and remove it automatically when the battery rises above it.",
+            interaction: "Open the device notification drawer to view the active interval.",
+            rules: "Keep the same entry while charging or while the battery stays at or below the threshold. Keep trip notifications separate.",
+            qaNotes: "Use the UIS battery simulation. At 20% or below, verify one entry remains in the drawer, including while charging. At 21%, verify only the Battery Saving entry disappears.",
+            design: { spacing: "16px card padding; 12px icon-to-content gap and margin below the card", rounded: "16px with a 1px border", typography: "14px bold title and 12px reporting interval" },
+            colors: [{ label: "Card base (80% opacity)", value: "#1e293b" }, { label: "Title", value: "#ffffff" }, { label: "Message", value: "#94a3b8" }, { label: "Battery icon", value: "#fcd34d" }]
           },
           "Persistent OS Notification": {
             type: "OS Notification Shade Card",
@@ -3983,7 +4039,7 @@
             validation: "Only successful and complete ePOD submissions for a drop-off with other drop-offs remaining generate this alert.",
             rules: "Use the existing toast layout and message format: ePOD successfully submitted - {Trip Number} - {Drop-Off Location}. The last drop-off uses Trip Completed instead.",
             navFlow: "ePOD Submission -> Toast -> Trip Details",
-            qaNotes: "Verify the toast title and message match the Drop-Off Completed notification card.",
+            qaNotes: "Select this component to preview the banner with sample trip and drop-off details. Verify its title and message match the Drop-Off Completed notification card. The preview stays visible until you change the selection or close the UIS.",
             design: { spacing: "16px from top; 16px horizontal and 12px vertical padding; 12px between icon and text; max width 360px", rounded: "12px with 1px border and shadow", typography: "14px bold title; 12px message" },
             colors: [{label: "Background", value: "#1e293b"}, {label: "Title", value: "#ffffff"}, {label: "Message", value: "#cbd5e1"}]
           },
@@ -4161,7 +4217,7 @@
             "type": "Status card",
             "description": "Display Registered and the registered device’s Device ID / IMEI.",
             "interaction": "Read device status and ID.",
-            "sysResponse": "Use the Device ID returned for the registered device. The prototype uses a sample IMEI.",
+            "sysResponse": "Use the Device ID returned for the registered device. The prototype uses a sample alphanumeric Device ID.",
             "rules": "Show the registered state after successful registration. Apply RTM-100 masking by default.",
             "qaNotes": "Verify a registered device shows the correct status and the corresponding masked ID.",
             design: {"spacing":"16px card padding; 12px ID inset padding; badge padding 2px vertically and 8px horizontally","rounded":"12px card; 8px ID inset; pill badge","typography":"14px bold heading; 9px uppercase bold badge; 10px uppercase ID label; 14px bold monospace ID"},
@@ -4207,6 +4263,16 @@
             design: {"spacing":"Full width; 12px vertical padding; 8px between icon and label","rounded":"8px with shadow","typography":"14px bold label; disabled action uses 50% opacity and a disabled cursor"},
             colors: [{"label":"Enabled button","value":"#2a5d71"},{"label":"Enabled hover","value":"#41869e"},{"label":"Label","value":"#ffffff"}]
           },
+          "Battery Saving Notification": {
+            type: "In-app banner",
+            description: "Show Battery Saving Enabled when the configured low-battery threshold is reached or crossed from above.",
+            behavior: "Show one banner per activation. Include the active reporting interval, such as Reporting every 30 min.",
+            interaction: "Read the banner. Select this component in the UIS to keep a sample banner visible while reviewing it.",
+            rules: "Charging does not suppress the banner or reactivate it. Re-arm the banner when the battery rises above the threshold.",
+            qaNotes: "Lower the battery from 21% to 20% and verify one banner. Change the level while still below the threshold or toggle charging and verify no repeat. Raise it above 20%, then lower it again to verify a new banner.",
+            design: { spacing: "16px from top; 16px horizontal and 12px vertical padding; 12px icon gap; max width 360px", rounded: "12px with a border and shadow", typography: "14px bold title and 12px message" },
+            colors: [{ label: "Banner", value: "#1e293b" }, { label: "Message", value: "#cbd5e1" }, { label: "Battery icon", value: "#fcd34d" }]
+          },
           "Battery Saving Status": {
             "type": "Configuration indicator",
             "description": "Show three lines when active: Battery Saving Enabled, Low battery threshold: {threshold}%, and Reporting every {interval} min.",
@@ -4214,16 +4280,16 @@
             "sysResponse": "Apply the configured Low Battery Tracking Interval at or below the threshold. Restore standard reporting above the threshold.",
             "rules": "Production uses both values from TMSuite. Prototype uses 20% and 30 minutes. Charging controls button availability under RTM-103.",
             "qaNotes": "At 19% and 20%, verify the heading, Low battery threshold: 20%, and Reporting every 30 min. Confirm the status stays visible while charging and clears at 21%.",
-            design: {"spacing":"12px top margin below Sync Settings","rounded":"Text block without a border or corner radius","typography":"12px bold heading and 12px regular threshold and interval lines, spaced 4px apart"},
-            colors: [{"label":"Status","value":"#92400e"},{"label":"Card","value":"#ffffff"}]
+            design: {"spacing":"12px above the status; 16px battery icon column and 8px gap","rounded":"Plain row with no enclosing border","typography":"12px bold heading and 12px regular details, spaced 4px apart"},
+            colors: [{"label":"Status","value":"#92400e"},{"label":"Battery icon","value":"#b45309"},{"label":"Card","value":"#ffffff"}]
           },
           "Pending Locations": {
             type: "Read-only count",
             description: "Show how many automatic and manual location reports are saved locally and waiting to upload. Treat a connection too weak to upload as offline.",
             rules: "Queue each captured report once, including reports from offline Sync Settings attempts. Retry queued reports automatically when the internet connection recovers. Reduce the count only when TMSuite acknowledges a report. Retain failed retries and hide the line when the count reaches zero.",
             qaNotes: "Select Offline, trigger a location report, then tap Sync Settings. Verify both reports count as pending and Last Sync stays unchanged. Select Online and verify both reports upload automatically. The line disappears and Last Sync updates.",
-            design: { spacing: "Single line below Last Sync, with 12px below it", rounded: "No border or container", typography: "12px label with semibold count" },
-            colors: [{ label: "Text", value: "#475569" }]
+            design: { spacing: "Below Sync Settings or Battery Saving; 12px top gap; 16px icon column and 8px gap", rounded: "Plain row with a subtle divider only when both statuses are visible", typography: "12px label and right-aligned semibold count with tabular digits" },
+            colors: [{ label: "Text and location icon", value: "#475569" }, { label: "Divider", value: "#e2e8f0" }]
           },
           "Last Sync": {
             "type": "Read-only timestamp",
@@ -5676,7 +5742,7 @@
       if (isUisEditMode) cancelUisEdits();
       clearUISHighlight();
       const id = document.getElementById("uis-rtm-select").value;
-      populateScreens(null, /^RTM-(09[3-9]|10[0-68])$/.test(id));
+      populateScreens(null, /^RTM-(09[3-9]|10[0-689])$/.test(id));
     }
     function onUISScreenChange() { 
       if (isUisEditMode) cancelUisEdits();
@@ -5708,12 +5774,28 @@
 
       updateUisHeaderControls();
 
-      if (shouldNavigate) navigateToUisScreen(screenName);
+      const isBatteryDrawer = componentName === 'Battery Saving Drawer Notification';
+      if (shouldNavigate && !isBatteryDrawer) navigateToUisScreen(screenName);
       clearUISHighlight();
-      setTimeout(() => {
-        ensureTripSelected();
-        requestAnimationFrame(() => highlightUISComponent(componentName, screenName));
-      }, 50);
+      const isUisOpen = !document.getElementById('uis-panel').hidden;
+      if (isBatteryDrawer && isUisOpen) {
+        closeAllModals();
+        if (state.currentScreen !== 'launcher') navigateTo('launcher');
+        isUisBatteryDrawerPreview = true;
+        renderBatterySavingDrawer();
+        openShade();
+      } else if (componentName === 'Battery Saving Notification' && isUisOpen) {
+        showBatterySavingToast(true);
+      } else if (componentName === 'App Toast Notification Banner' && isUisOpen) {
+        showToast('Drop-Off Completed', 'ePOD successfully submitted - E0-123 - Puregold Paranaque', null, true);
+      } else {
+        setTimeout(() => {
+          if (document.getElementById('uis-component-select').value !== componentName ||
+              document.getElementById('uis-screen-select').value !== screenName) return;
+          ensureTripSelected();
+          requestAnimationFrame(() => highlightUISComponent(componentName, screenName));
+        }, 50);
+      }
 
       if (isUisEditMode) {
         renderUisEditableForm(content, componentName, comp);
@@ -5750,7 +5832,7 @@
           <p class="text-xs text-slate-500">This simulates the configured reporting criteria being met.</p>
         </section>` : '';
 
-      const powerPreview = ['Battery Saving Status', 'Sync Settings Availability'].includes(componentName)
+      const powerPreview = ['Battery Saving Status', 'Sync Settings Availability', 'Battery Saving Notification', 'Battery Saving Drawer Notification'].includes(componentName)
         ? '<fieldset class="border border-slate-200 rounded-lg bg-white p-3 text-xs text-slate-700 space-y-2">' +
           '<legend class="font-bold">Battery simulation</legend>' +
           '<label class="block">Battery level <output id="demo-battery-value">' + state.batteryLevel + '%</output>' +
@@ -5914,6 +5996,11 @@
     }
 
     function clearUISHighlight() {
+      if (isUisToastPreview) hideToast();
+      if (isUisBatteryDrawerPreview) {
+        isUisBatteryDrawerPreview = false;
+        renderBatterySavingDrawer();
+      }
       document.querySelectorAll('.uis-highlight').forEach(el => el.classList.remove('uis-highlight'));
       const label = document.getElementById('uis-highlight-label');
       if (label) label.remove();
