@@ -85,11 +85,6 @@
       display: flex;
       flex-direction: column;
     }
-    #battery-saving-status:not(.hidden) + #pending-locations:not(.hidden) {
-      border-top: 1px solid #e2e8f0;
-      padding-top: 12px;
-    }
-
     .custom-scrollbar::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -216,6 +211,15 @@
         </div>
         <div class="px-4 pb-2 flex-1 overflow-y-auto custom-scrollbar">
           <div class="text-white/50 text-[10px] font-bold mb-3 uppercase tracking-widest px-1">Notifications</div>
+          <div id="location-updates-drawer-preview" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg" role="status">
+            <button type="button" onclick="closeShade(); navigateTo('settings', true)" class="flex w-full items-start gap-3 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <i id="location-updates-drawer-icon" class="fa-solid fa-location-dot mt-0.5 text-emerald-300" aria-hidden="true"></i>
+              <span>
+                <span id="location-updates-drawer-title" class="block text-sm font-bold text-white">Location Updates Active</span>
+                <span id="location-updates-drawer-hint" class="hidden mt-1 text-xs text-slate-400">Check location settings.</span>
+              </span>
+            </button>
+          </div>
           <div id="battery-saving-os-notification" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg" role="status">
             <div class="flex items-start gap-3">
               <i class="fa-solid fa-battery-quarter mt-0.5 text-amber-300" aria-hidden="true"></i>
@@ -441,50 +445,82 @@
           </div>
         </div>
 
-        <details id="how-it-works-card" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 transition-all duration-300">
-          <summary class="cursor-pointer text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3">How It Works</summary>
-          <div class="space-y-3">
+        <section id="how-it-works-card" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 transition-all duration-300">
+          <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3">How It Works</h2>
+          <div class="space-y-4">
             <div class="flex items-start space-x-3">
-              <div class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">1</div>
+              <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">1</div>
               <div class="flex-1">
-                <h3 class="text-xs font-bold text-slate-800">Get Your Code</h3>
-                <p class="text-[10px] text-slate-500 leading-tight mt-0.5">Ask your administrator for the security code.</p>
+                <h3 class="text-base font-bold text-slate-800">Get Your Code</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mt-0.5">Ask your administrator for the security code.</p>
               </div>
             </div>
             <div class="flex items-start space-x-3">
-              <div class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">2</div>
+              <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">2</div>
               <div class="flex-1">
-                <h3 class="text-xs font-bold text-slate-800">Enter the Code</h3>
-                <p class="text-[10px] text-slate-500 leading-tight mt-0.5">Enter the code in the field above, then tap Register Device.</p>
+                <h3 class="text-base font-bold text-slate-800">Enter the Code</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mt-0.5">Enter the code in the field above, then tap Register Device.</p>
               </div>
             </div>
             <div class="flex items-start space-x-3">
-              <div class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">3</div>
+              <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">3</div>
               <div class="flex-1">
-                <h3 class="text-xs font-bold text-slate-800">Start Tracking</h3>
-                <p class="text-[10px] text-slate-500 leading-tight mt-0.5">Once registered, the app can begin GPS tracking.</p>
+                <h3 class="text-base font-bold text-slate-800">Start Tracking</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mt-0.5">Once registered, the app can begin GPS tracking.</p>
               </div>
             </div>
           </div>
-        </details>
+        </section>
 
         <div id="reporting-card" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 transition-all duration-300">
-          <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3">Location Reporting</h2>
-          <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">Reporting settings are managed in TMSuite Web.</p>
-          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Configuration</div>
-            <div id="reporting-status" class="font-bold text-slate-700 text-sm flex items-center">
-              <i class="fa-solid fa-location-crosshairs text-indigo-500 mr-2"></i>
-              <span>Distance-Based · 200 m</span>
-            </div>
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-x-2 border-b border-slate-100">
+            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-800">
+              Location Reporting
+              <span id="location-reporting-availability-value" class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700" role="status">Active</span>
+              <span id="collapsed-battery-saving-icon" class="hidden text-amber-700" role="img" aria-label="Battery Saving Enabled">
+                <i class="fa-solid fa-battery-quarter" aria-hidden="true"></i>
+              </span>
+            </h2>
+            <button type="button" id="btn-reporting-details" aria-expanded="false" aria-controls="reporting-details" onclick="setReportingDetailsExpanded(this.getAttribute('aria-expanded') !== 'true')" class="inline-flex min-h-11 items-center gap-2 rounded px-1 text-sm font-semibold text-[#2a5d71] hover:underline">
+              <span>Show details</span> <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
+            </button>
           </div>
-          <div id="last-sync-information" class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Last Sync</div>
-            <div class="font-bold text-slate-700 text-sm flex items-center">
-              <i class="fa-solid fa-clock text-indigo-500 mr-2"></i>
-              <div>
-                <span id="last-sync-value"></span>
-                <div id="last-sync-elapsed" class="text-xs font-normal text-slate-500"></div>
+          <p id="location-reporting-availability-hint" class="hidden mb-3 text-xs text-slate-500">Check location settings.</p>
+          <div id="reporting-details" class="hidden">
+            <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">Reporting settings are managed in TMSuite Web.</p>
+            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Configuration</div>
+              <div id="reporting-status" class="font-bold text-slate-700 text-sm flex items-center">
+                <i class="fa-solid fa-location-crosshairs text-indigo-500 mr-2"></i>
+                <span>Distance-Based · 200 m</span>
+              </div>
+            </div>
+            <div id="last-sync-information" class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Last Location Sent</div>
+              <div class="font-bold text-slate-700 text-sm flex items-center">
+                <i class="fa-solid fa-clock text-indigo-500 mr-2"></i>
+                <div>
+                  <span id="last-sync-value"></span>
+                  <div id="last-sync-elapsed" class="text-xs font-normal text-slate-500"></div>
+                </div>
+              </div>
+              <div id="pending-locations" class="hidden mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600" role="status">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-location-dot w-4 shrink-0 text-center" aria-hidden="true"></i>
+                  <span>Pending locations</span>
+                  <span id="pending-location-count" class="ml-auto font-semibold tabular-nums"></span>
+                </div>
+                <p class="mt-1 pl-6 text-slate-500">Uploads resume when connected</p>
+              </div>
+            </div>
+            <div id="battery-saving-status" class="hidden mb-3 text-xs text-amber-800" role="status">
+              <div class="flex items-start gap-2">
+                <i class="fa-solid fa-battery-quarter w-4 shrink-0 pt-0.5 text-center text-amber-700" aria-hidden="true"></i>
+                <div class="space-y-1">
+                  <p class="font-bold">Battery Saving Enabled</p>
+                  <p id="battery-saving-threshold"></p>
+                  <p id="battery-saving-interval"></p>
+                </div>
               </div>
             </div>
           </div>
@@ -492,24 +528,7 @@
             <i class="fa-solid fa-rotate"></i>
             <span>Sync Settings</span>
           </button>
-          <div id="battery-saving-status" class="hidden mt-3 text-xs text-amber-800" role="status">
-            <div class="flex items-start gap-2">
-              <i class="fa-solid fa-battery-quarter w-4 shrink-0 pt-0.5 text-center text-amber-700" aria-hidden="true"></i>
-              <div class="space-y-1">
-                <p class="font-bold">Battery Saving Enabled</p>
-                <p id="battery-saving-threshold"></p>
-                <p id="battery-saving-interval"></p>
-              </div>
-            </div>
-          </div>
-          <div id="pending-locations" class="hidden mt-3 text-xs text-slate-600" role="status">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-location-dot w-4 shrink-0 text-center" aria-hidden="true"></i>
-              <span>Pending locations</span>
-              <span id="pending-location-count" class="ml-auto font-semibold tabular-nums"></span>
-            </div>
-          </div>
-          <p id="sync-settings-status" class="mt-2 text-xs text-slate-500 empty:hidden" role="status"></p>
+          <p id="sync-settings-status" class="mt-2 text-sm font-medium empty:hidden" role="status"></p>
         </div>
       </div>
     </div>
@@ -987,7 +1006,7 @@
         <div class="p-4 border-b border-slate-100 bg-slate-50 shrink-0">
           <h2 class="text-lg font-black text-slate-800 text-center">Terms & Conditions</h2>
         </div>
-        <div class="p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm text-slate-600">
+        <div data-consent-body tabindex="0" aria-label="Terms and conditions" onscroll="updateConsentScrollGate(this)" class="min-h-0 p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm text-slate-600">
           <p class="leading-relaxed">Please review and accept before continuing.</p>
           <div>
             <h3 class="font-bold text-slate-800 mb-1">1. Purpose of the App</h3>
@@ -1014,9 +1033,10 @@
             <p class="leading-relaxed">By tapping "Agree," you confirm that you have read and accept these Terms &amp; Conditions. Location access and tracking permissions will be requested separately.</p>
           </div>
         </div>
+        <p data-consent-scroll-hint class="px-4 pt-2 text-xs text-slate-600">Scroll to the end to continue.</p>
         <div class="p-4 border-t border-slate-100 bg-slate-50 shrink-0 flex space-x-3">
           <button id="btn-tc-decline" onclick="declineTerms()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-600 bg-slate-200 hover:bg-slate-300 transition text-sm">Decline</button>
-          <button id="btn-tc-agree" onclick="acceptTerms()" class="flex-1 py-3.5 rounded-xl font-bold text-white bg-[#2a5d71] hover:bg-[#41869e] shadow-lg transition text-sm">Agree</button>
+          <button id="btn-tc-agree" data-consent-confirm disabled onclick="acceptTerms()" class="flex-1 py-3.5 rounded-xl font-bold text-white bg-[#2a5d71] hover:bg-[#41869e] shadow-lg transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">Agree</button>
         </div>
       </div>
     </div>
@@ -1027,7 +1047,7 @@
         <div class="p-4 border-b border-slate-100 bg-slate-50 shrink-0">
           <h2 class="text-lg font-black text-slate-800 text-center">Location & Data Collection</h2>
         </div>
-        <div class="p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm text-slate-600">
+        <div data-consent-body tabindex="0" aria-label="Location and data collection information" onscroll="updateConsentScrollGate(this)" class="min-h-0 p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm text-slate-600">
           <p class="leading-relaxed">Please review how TMEx uses your location before continuing.</p>
           <div>
             <h3 class="font-bold text-slate-800 mb-1">1. Why we collect your location</h3>
@@ -1050,9 +1070,10 @@
           </div>
           <p class="leading-relaxed">By continuing, you acknowledge and consent to the collection and use of your location for these purposes.</p>
         </div>
+        <p data-consent-scroll-hint class="px-4 pt-2 text-xs text-slate-600">Scroll to the end to continue.</p>
         <div class="p-4 border-t border-slate-100 bg-slate-50 shrink-0 flex space-x-3">
           <button id="btn-consent-decline" onclick="declineConsent()" class="flex-1 py-3.5 rounded-xl font-bold text-slate-600 bg-slate-200 hover:bg-slate-300 transition text-sm">Decline</button>
-          <button id="btn-consent-accept" onclick="acceptConsent()" class="flex-1 py-3.5 rounded-xl font-bold text-white bg-[#2a5d71] hover:bg-[#41869e] shadow-lg transition text-sm">Accept</button>
+          <button id="btn-consent-accept" data-consent-confirm disabled onclick="acceptConsent()" class="flex-1 py-3.5 rounded-xl font-bold text-white bg-[#2a5d71] hover:bg-[#41869e] shadow-lg transition text-sm disabled:opacity-50 disabled:cursor-not-allowed">Accept</button>
         </div>
       </div>
     </div>
@@ -1074,6 +1095,17 @@
     </div>
 
     <!-- MODAL: DOCK ASSIGNMENT (ACKNOWLEDGE) -->
+    <div id="modal-dock-alert-preview" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-5" role="dialog" aria-labelledby="dock-alert-preview-title">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-5 text-left shadow-xl">
+        <i class="fa-solid fa-bell-slash mb-3 text-lg text-amber-700" aria-hidden="true"></i>
+        <h2 id="dock-alert-preview-title" class="text-lg font-bold text-slate-900"></h2>
+        <p id="dock-alert-preview-message" class="mt-2 text-sm leading-relaxed text-slate-600"></p>
+        <div class="mt-5 flex flex-wrap justify-end gap-2">
+          <button id="dock-alert-preview-dismiss" type="button" onclick="closeDockAlertPreview()" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">Not now</button>
+          <button id="dock-alert-preview-settings" type="button" onclick="openDockAlertPreviewSettings()" class="rounded-lg bg-[#2a5d71] px-3 py-2 text-sm font-semibold text-white hover:bg-[#41869e]">Open settings</button>
+        </div>
+      </div>
+    </div>
     <div id="modal-dock" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
       <div class="w-full max-w-xs bg-slate-900 border-2 border-amber-500 rounded-3xl p-6 shadow-2xl dock-glow relative overflow-hidden flex flex-col items-center space-y-4 text-white">
         <div class="h-3 w-full absolute top-0 left-0 right-0" style="background: repeating-linear-gradient(-45deg, #f59e0b, #f59e0b 10px, #b45309 10px, #b45309 20px)"></div>
@@ -1123,6 +1155,7 @@
         <label style="display:block;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Select RTM</label>
         <select id="uis-rtm-select" onchange="onUISRtmChange()" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:#1e293b;outline:none;cursor:pointer;">
           <option value="All (Unfiltered)">All (Unfiltered)</option>
+          <option value="Reporting Issues Preview">Reporting Issues (Preview)</option>
           <option value="RTM-093">RTM-093 (Settings Icon)</option>
           <option value="RTM-094">RTM-094 (Settings Page Naming)</option>
           <option value="RTM-095">RTM-095 (Device Registration)</option>
@@ -1132,13 +1165,16 @@
           <option value="RTM-099">RTM-099 (Device Status)</option>
           <option value="RTM-100">RTM-100 (Device ID Visibility)</option>
           <option value="RTM-101">RTM-101 (Location Reporting)</option>
-          <option value="RTM-102">RTM-102 (Sync Settings)</option>
-          <option value="RTM-103">RTM-103 (Sync Settings Availability)</option>
-          <option value="RTM-104">RTM-104 (Battery Saving)</option>
-          <option value="RTM-105">RTM-105 (Last Sync)</option>
-          <option value="RTM-106">RTM-106 (Drop-Off Completion Notifications)</option>
-          <option value="RTM-108">RTM-108 (Pending Locations)</option>
+          <option value="RTM-102">RTM-102 (Location Updates)</option>
+          <option value="RTM-103">RTM-103 (Sync Settings)</option>
+          <option value="RTM-104">RTM-104 (Sync Settings Availability)</option>
+          <option value="RTM-105">RTM-105 (Battery Saving)</option>
+          <option value="RTM-106">RTM-106 (Last Location Sent)</option>
+          <option value="RTM-107">RTM-107 (Pending Locations)</option>
+          <option value="RTM-108">RTM-108 (Location Updates Drawer Notification)</option>
           <option value="RTM-109">RTM-109 (Battery Saving Notification)</option>
+          <option value="RTM-110">RTM-110 (Drop-Off Completion Notifications)</option>
+          <option value="RTM-111">RTM-111 (Sound and Vibration Reminder)</option>
         </select>
       </div>
 
@@ -1193,6 +1229,7 @@
         receiptPhotos: []
       },
       isDeviceRegistered: false,
+      demoReportingIssue: 'none',
       reportingMode: 'distance',
       demoWebReportingMode: 'both',
       lastWebLocationReport: null,
@@ -3112,8 +3149,9 @@
       } else if (screen === 'add-epod') {
         initAddEpod();
       } else if (screen === 'settings') {
+        setReportingDetailsExpanded(false);
         renderSettings(settingsPreview);
-        if (!(settingsPreview ?? state.isDeviceRegistered)) {
+        if (!(settingsPreview ?? state.isDeviceRegistered) || state.demoReportingIssue === 'registration-removed') {
           const code = document.getElementById('security-code');
           code.value = '';
           code.removeAttribute('aria-invalid');
@@ -3289,7 +3327,25 @@
         error.textContent = validFormat ? 'Code rejected. Check the code and try again.' : 'Enter exactly six letters or numbers.';
         return;
       }
-      document.getElementById('modal-terms-conditions').classList.remove('hidden');
+      openRegistrationConsent('modal-terms-conditions');
+    }
+
+    function openRegistrationConsent(modalId) {
+      const modal = document.getElementById(modalId);
+      const body = modal.querySelector('[data-consent-body]');
+      modal.querySelector('[data-consent-confirm]').disabled = true;
+      modal.classList.remove('hidden');
+      body.scrollTop = 0;
+      updateConsentScrollGate(body);
+      body.focus({ preventScroll: true });
+    }
+
+    function updateConsentScrollGate(body) {
+      const modal = body.closest('[id^="modal-"]');
+      if (modal.classList.contains('hidden')) return;
+      const confirm = modal.querySelector('[data-consent-confirm]');
+      if (body.scrollHeight - body.clientHeight - body.scrollTop <= 1) confirm.disabled = false;
+      modal.querySelector('[data-consent-scroll-hint]').classList.toggle('invisible', !confirm.disabled);
     }
 
     function declineTerms() {
@@ -3298,8 +3354,9 @@
     }
 
     function acceptTerms() {
+      if (document.getElementById('btn-tc-agree').disabled) return;
       document.getElementById('modal-terms-conditions').classList.add('hidden');
-      document.getElementById('modal-consent').classList.remove('hidden');
+      openRegistrationConsent('modal-consent');
     }
 
     function declineConsent() {
@@ -3308,8 +3365,20 @@
     }
 
     function acceptConsent() {
+      if (document.getElementById('btn-consent-accept').disabled) return;
       document.getElementById('modal-consent').classList.add('hidden');
-      if (registrationPending) state.isDeviceRegistered = true;
+      if (registrationPending) {
+        if (state.demoReportingIssue === 'registration-removed') {
+          state.pendingLocationReports = [];
+          state.lastSyncAt = null;
+          state.lastWebLocationReport = null;
+          state.demoReportingIssue = 'none';
+          const preview = document.getElementById('uis-reporting-issue');
+          if (preview) preview.value = 'none';
+          saveDemoPendingLocations();
+        }
+        state.isDeviceRegistered = true;
+      }
       document.getElementById('modal-registration-success').classList.remove('hidden');
     }
 
@@ -3321,6 +3390,7 @@
     }
 
     function renderSettings(registered = state.isDeviceRegistered) {
+      registered = registered && state.demoReportingIssue !== 'registration-removed';
       document.getElementById('settings-page-title').textContent = registered ? 'TMEx Settings' : 'TMEx Registration';
       for (const id of ['unregistered-state', 'how-it-works-card']) {
         document.getElementById(id).classList.toggle('hidden', registered);
@@ -3354,7 +3424,7 @@
       const value = document.getElementById('last-sync-value');
       const elapsed = document.getElementById('last-sync-elapsed');
       if (state.lastSyncAt === null) {
-        value.textContent = 'No sync yet';
+        value.textContent = 'No location sent yet';
         elapsed.textContent = '';
         return;
       }
@@ -3389,8 +3459,31 @@
       document.getElementById('battery-saving-os-interval').textContent = 'Reporting every ' + DEMO_LOW_BATTERY_INTERVAL + ' min';
     }
 
+    function setReportingDetailsExpanded(expanded) {
+      const button = document.getElementById('btn-reporting-details');
+      button.setAttribute('aria-expanded', String(expanded));
+      button.querySelector('span').textContent = expanded ? 'Hide details' : 'Show details';
+      button.querySelector('i').classList.toggle('fa-chevron-up', expanded);
+      button.querySelector('i').classList.toggle('fa-chevron-down', !expanded);
+      document.getElementById('reporting-details').classList.toggle('hidden', !expanded);
+      renderCollapsedBatterySavingIcon(expanded);
+    }
+
+    function renderCollapsedBatterySavingIcon(expanded) {
+      document.getElementById('collapsed-battery-saving-icon').classList.toggle('hidden', expanded || !isBatterySaving());
+    }
+
     function renderReportingSettings() {
+      const locationAvailable = state.demoReportingIssue !== 'permission-off';
+      const availability = document.getElementById('location-reporting-availability-value');
+      availability.textContent = locationAvailable ? 'Active' : 'Paused';
+      availability.classList.toggle('text-emerald-700', locationAvailable);
+      availability.classList.toggle('text-amber-700', !locationAvailable);
+      availability.classList.toggle('bg-emerald-50', locationAvailable);
+      availability.classList.toggle('bg-amber-50', !locationAvailable);
+      document.getElementById('location-reporting-availability-hint').classList.toggle('hidden', locationAvailable);
       const saving = isBatterySaving();
+      renderCollapsedBatterySavingIcon(document.getElementById('btn-reporting-details').getAttribute('aria-expanded') === 'true');
       renderBatterySavingDrawer();
       document.querySelector('#reporting-status span').textContent = REPORTING_MODE_EXAMPLES[state.reportingMode];
       const status = document.getElementById('battery-saving-status');
@@ -3403,7 +3496,7 @@
       pending.classList.toggle('hidden', state.pendingLocationReports.length === 0);
       document.getElementById('pending-location-count').textContent = state.pendingLocationReports.length;
       const button = document.getElementById('btn-sync-settings');
-      button.disabled = state.isSyncingSettings || (saving && !state.isCharging);
+      button.disabled = state.isSyncingSettings;
       button.querySelector('span').textContent = state.isSyncingSettings ? 'Syncing...' : 'Sync Settings';
     }
 
@@ -3430,13 +3523,14 @@
     }
 
     function sendDemoLocationReport(report) {
-      if (state.demoLocationConnection !== 'online') return false;
+      if (state.demoLocationConnection !== 'online' || state.demoReportingIssue === 'registration-removed') return false;
       state.lastSyncAt = Date.now();
       state.lastWebLocationReport = { ...report, reportedAt: state.lastSyncAt };
       return true;
     }
 
     function triggerDemoLocationReport() {
+      if (state.demoReportingIssue !== 'none') return;
       const report = { ...DEMO_DEVICE_POSITION, recordedAt: Date.now() };
       if (!sendDemoLocationReport(report)) queueDemoLocationReport(report);
       renderReportingSettings();
@@ -3448,33 +3542,47 @@
       if (connection === 'online' && state.pendingLocationReports.length) {
         state.pendingLocationReports = state.pendingLocationReports.filter(report => !sendDemoLocationReport(report));
         saveDemoPendingLocations();
-        if (!state.pendingLocationReports.length) {
-          document.getElementById('sync-settings-status').textContent = 'Pending locations uploaded.';
-        }
       }
       renderReportingSettings();
       renderLastSync();
     }
 
+    function setDemoReportingIssue(issue) {
+      const wasRevoked = state.demoReportingIssue === 'registration-removed';
+      state.demoReportingIssue = issue;
+      if (issue === 'registration-removed') {
+        state.isDeviceRegistered = false;
+        document.getElementById('sync-settings-status').textContent = '';
+        navigateTo('settings');
+        return;
+      }
+      renderSettings(true);
+      if (wasRevoked && issue !== 'registration-removed') {
+        setDemoLocationConnection(state.demoLocationConnection);
+      }
+    }
+
     function syncSettings() {
-      if (state.isSyncingSettings || (isBatterySaving() && !state.isCharging)) return;
+      if (state.demoReportingIssue === 'registration-removed' || state.isSyncingSettings) return;
       const webMode = state.demoWebReportingMode;
       const status = document.getElementById('sync-settings-status');
       status.textContent = '';
       state.isSyncingSettings = true;
       renderReportingSettings();
       setTimeout(() => {
-        const report = { ...DEMO_DEVICE_POSITION, recordedAt: Date.now() };
-        if (sendDemoLocationReport(report)) {
+        const online = state.demoLocationConnection === 'online';
+        status.classList.toggle('text-emerald-700', online);
+        status.classList.toggle('text-amber-800', !online);
+        if (state.demoReportingIssue === 'registration-removed') {
+          status.textContent = '';
+        } else if (online) {
           state.reportingMode = webMode;
-          status.textContent = 'Settings synced and location sent.';
+          status.textContent = 'Settings synced.';
         } else {
-          queueDemoLocationReport(report);
-          status.textContent = 'Location saved. It will upload when you are back online. Settings could not be refreshed.';
+          status.textContent = 'Settings could not be refreshed. Reconnect and try again.';
         }
         state.isSyncingSettings = false;
         renderReportingSettings();
-        renderLastSync();
       }, 500);
     }
 
@@ -3616,6 +3724,16 @@
       document.addEventListener('touchmove', drag, {passive: false});
       document.addEventListener('touchend', endDrag);
     }
+    function renderLocationUpdatesDrawerPreview(status) {
+      const paused = status === 'paused';
+      document.getElementById('location-updates-drawer-title').textContent = paused ? 'Location Updates Paused' : 'Location Updates Active';
+      document.getElementById('location-updates-drawer-hint').classList.toggle('hidden', !paused);
+      const icon = document.getElementById('location-updates-drawer-icon');
+      icon.classList.toggle('text-emerald-300', !paused);
+      icon.classList.toggle('text-amber-300', paused);
+      document.getElementById('location-updates-drawer-preview').classList.remove('hidden');
+    }
+
     function openShade() {
       const shade = document.getElementById('notification-shade'), overlay = document.getElementById('notification-shade-overlay');
       if (!shade) return;
@@ -3715,7 +3833,7 @@
       "Sync Settings Button": "#btn-sync-settings",
       "Sync Settings Availability": "#btn-sync-settings",
       "Battery Saving Status": "#battery-saving-status",
-      "How It Works": "#how-it-works-card > summary",
+      "How It Works": "#how-it-works-card",
       "Settings Gear Icon": "#btn-dashboard-settings",
       "Logout Link": "#btn-logout",
 
@@ -3730,8 +3848,10 @@
       "Success OK Button": "#btn-reg-success-ok",
       "Device ID Visibility Toggle": "#btn-toggle-device-id",
       "Location Reporting Status": "#reporting-card",
-      "Last Sync": "#last-sync-information",
+      "Last Location Sent": "#last-sync-information",
       "Pending Locations": "#pending-locations",
+      "Registration After Web Removal": "#registration-form",
+      "Location Updates": "#location-reporting-availability-value",
 
       "Trip Module Header": "#epod-header",
       "Trips Menu Icon": "#btn-epod-menu",
@@ -3879,8 +3999,33 @@
       "Success Screen": "success"
     };
 
+    // Sprint 3 Technical Specification column from the Driver’s App Requirements sheet.
+    const RTM_TECHNICAL_SPECS = {
+      "RTM-093": "Condition:\n- Clicking the Settings icon shall redirect the user to the Settings page based on the device registration status.",
+      "RTM-094": "Condition:\n- When the driver opens TMEx from Settings, the app shall check whether the device is registered in TMSuite.\n- Unregistered device → Page title: \"TMEx Registration\".\n- Registered device → Page title: \"TMEx Settings\".",
+      "RTM-095": "Condition:\n- Security Code must accept exactly 6 alphanumeric characters.\n- If registration is successful, display the Terms and Conditions modal.\n- If registration fails, display an appropriate error message and allow the user to correct the code and retry.\n",
+      "RTM-096": "Condition:\n- Disable Agree until the user scrolls to the end. Enable Agree immediately if all content fits on screen.\n- Agree → Proceed to the Location & Data Collection modal.\n- Decline → Remain available at all times. Cancel registration and return to the Registration page.",
+      "RTM-097": "Condition:\n- Disable Accept until the user scrolls to the end. Enable Accept immediately if all content fits on screen.\n- Accept → Proceed with device registration.\n- Decline → Remain available at all times. Cancel registration and return to the Registration page.",
+      "RTM-098": "Condition:\n- Clicking Okay shall redirect the user to the TMEx Settings page.",
+      "RTM-099": "Condition:\n- Status shall display Registered for a successfully registered device.\n- Display the registered device's IMEI.",
+      "RTM-100": "Condition:\n- Masked: Display only the last 4 characters of the Device ID.\n- Unmasked: Display the complete Device ID.\n- Masking shall be the default state.",
+      "RTM-101": "Condition:\n- Start with the card collapsed. Display Show details to expand and Hide details to collapse.\n- In both views, display the Active or Paused badge beside the Location Reporting title. Keep Sync Settings and sync feedback visible.\n- When collapsed and Battery Saving is active, show only the Battery Saving icon in the header.\n- When expanded, display the current reporting mode and values, Last Location Sent, Pending Locations when reports are queued, and Battery Saving when active.",
+      "RTM-102": "Condition:\n- If the app can capture location, display an Active badge.\n- If device location is off or the app lacks location permission, display a Paused badge and show “Check location settings.” below the header.\n- An internet outage alone shall not change the Location Updates status. Display queued uploads under Pending Locations (RTM-107).",
+      "RTM-103": "Condition:\n- Clicking Sync Settings shall retrieve/apply the latest configuration from TMSuite.\n- Supported modes:\n  • Time-Based\n  • Distance-Based\n  • Either Condition\n  • Both Conditions\n- While the request is in progress, display “Syncing…” on the button.\n- On success, apply the updated settings and show “Settings synced.” below the button.\n- Sync Settings shall not send or queue a location report or update Last Location Sent.\n- If offline, keep the current settings and show “Settings could not be refreshed. Reconnect and try again.” below the button.\n- Preserve the Location Reporting card’s expanded or collapsed state.",
+      "RTM-104": "Conditions:\n- Disable the button during a sync. Re-enable the button when the sync finishes.\n- Automatic reporting continues to follow RTM-105.\n- If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-103.",
+      "RTM-105": "Condition:\n- When the battery reaches the configured Low Battery Threshold, apply the Low Battery Tracking Interval configured in TMSuite.\n- Resume the standard reporting interval once the battery is above the threshold.",
+      "RTM-106": "Condition:\n- Update the timestamp after every successful location report.\n- Display “No location sent yet” before the first successful upload.\n- Format: HH:MM AM/PM, MMM DD, YYYY, with elapsed minutes below.\n- Example: 11:00 AM, Sep 2, 2026.",
+      "RTM-107": "Condition:\n- When reports are queued, show Pending Locations and show “Uploads resume when connected”.\n- Retry queued reports when connectivity returns and reduce the count as TMSuite accepts them.\n- Hide Pending Locations when the queue is empty.",
+      "RTM-108": "Condition:\n- Update the same drawer entry based on the Location Updates status in RTM-102.\n- If location updates are active, display “Location Updates Active”.\n- If location updates are paused, display “Location Updates Paused” and show “Check location settings.”\n- Tapping the notification shall open TMEx Settings.",
+      "RTM-109": "- At or below the configured Low Battery Threshold, show one drawer entry and keep it visible while Battery Saving is active, including while charging.\n- Remove only the Battery Saving entry when the battery rises above the threshold.",
+      "RTM-110": "- When the driver successfully submits the required ePOD for a specific drop-off in a multiple-drop-off trip and other drop-offs remain incomplete, the system shall generate a Drop-Off Completed notification.\n- The system shall mark only the corresponding drop-off as Completed while the trip remains Ongoing.\n- Upon successful completion of the last remaining drop-off, the system shall generate a Trip Completed notification instead. Refer to RTM-078-09.\n- If the ePOD submission fails, validation is unsuccessful, or submission is not completed, the system shall not generate a Drop-Off Completed notification.\n\nBackend:\n- Create the alert notification",
+      "RTM-111": "Condition:\n- Check the device’s sound and vibration settings when the app opens or returns to the foreground.\n- If both are off, show “Sound and vibration are off” with “Turn on sound or vibration to notice alerts.”\n- Open settings → Open the device sound and vibration settings.\n- Not now → Dismiss the reminder.\n- Show the reminder once per app session while both remain off. Reset it when either is turned on."
+    };
+
     const RTM_MAPPING = {
-      "RTM-108": { "TMEx Settings": ["Pending Locations"] },
+      "RTM-107": { "TMEx Settings": ["Pending Locations"] },
+      "Reporting Issues Preview": { "TMEx Settings": ["Registration After Web Removal", "Location Updates"] },
+      "RTM-108": { "Android Launcher": ["Location Updates Drawer Notification"] },
       "RTM-109": { "Android Launcher": ["Battery Saving Drawer Notification"], "TMEx Settings": ["Battery Saving Notification"] },
       "RTM-075-01": { "Menu": ["Trip Navigation Link"] },
       "RTM-075-02": { "Menu": ["Count badge"] },
@@ -3893,11 +4038,13 @@
       "RTM-099": { "TMEx Settings": ["Registered Device Card"] },
       "RTM-100": { "TMEx Settings": ["Device ID Visibility Toggle"] },
       "RTM-101": { "TMEx Settings": ["Location Reporting Status"] },
-      "RTM-102": { "TMEx Settings": ["Sync Settings Button", "Location Reporting Status"] },
-      "RTM-103": { "TMEx Settings": ["Sync Settings Availability"] },
-      "RTM-104": { "TMEx Settings": ["Battery Saving Status"] },
-      "RTM-105": { "TMEx Settings": ["Last Sync"] },
-      "RTM-106": {
+      "RTM-102": { "TMEx Settings": ["Location Updates"] },
+      "RTM-103": { "TMEx Settings": ["Sync Settings Button", "Location Reporting Status"] },
+      "RTM-104": { "TMEx Settings": ["Sync Settings Availability"] },
+      "RTM-105": { "TMEx Settings": ["Battery Saving Status"] },
+      "RTM-106": { "TMEx Settings": ["Last Location Sent", "Pending Locations"] },
+      "RTM-111": { "Any app screen": ["Sound and Vibration Reminder"] },
+      "RTM-110": {
         "Notification": ["Notification Card: Drop-Off Completed", "Notification Card: Trip Completed", "App Toast Notification Banner"],
         "Android Launcher": ["Push Notification Alert", "Persistent OS Notification"]
       },
@@ -3951,6 +4098,15 @@
             design: { spacing: "48px from top; 16px side insets; 12px padding; 6px below metadata row", rounded: "16px with translucent border and shadow", typography: "14px bold title; 11px message; 10px bold uppercase app label; 9px timestamp" },
             colors: [{label: "Card base at 95% opacity", value: "#ffffff"}, {label: "Title", value: "#1e293b"}, {label: "Message", value: "#475569"}]
           },
+          "Location Updates Drawer Notification": {
+            type: "Device notification preview",
+            description: "Show the current Location Updates state in the Android notification drawer.",
+            behavior: "Update one entry in place. Show Location Updates Active or Location Updates Paused. Include “Check location settings.” only when paused.",
+            interaction: "Tap the notification to open TMEx Settings.",
+            qaNotes: "Switch between Active and Paused in the UIS. Verify the same drawer entry changes title and that the hint appears only when paused. Tap either state and verify the drawer closes and TMEx Settings opens.",
+            design: { spacing: "16px card padding; 12px icon-to-content gap", rounded: "16px with a 1px border", typography: "14px bold title and 12px hint" },
+            colors: [{ label: "Card", value: "#1e293b" }, { label: "Title", value: "#ffffff" }, { label: "Active icon", value: "#6ee7b7" }, { label: "Paused icon", value: "#fcd34d" }]
+          },
           "Battery Saving Drawer Notification": {
             type: "Persistent device notification",
             description: "Show Battery Saving Enabled and the active reporting interval in the device notification drawer while Battery Saving is active.",
@@ -3999,7 +4155,7 @@
         }
       },
       "Notification": {
-        purpose: "In-app notification history and alerts for trip events, including individual drop-off completion (RTM-106) and return navigation to the Trips module (RTM-078-09).",
+        purpose: "In-app notification history and alerts for trip events, including individual drop-off completion (RTM-110) and return navigation to the Trips module (RTM-078-09).",
         components: {
           "Notification Page Header": {
             type: "Screen Header",
@@ -4065,7 +4221,7 @@
           "Notification Card: Drop-Off Completed": {
             ...notificationCardUisSpec("Created after a successful ePOD submission when other drop-offs remain incomplete.", "#059669", true, "ePOD successfully submitted - {Trip Number} - {Drop-Off Location}"),
             rules: "Mark only the submitted drop-off Completed and keep the trip Ongoing. The final drop-off generates Trip Completed. Failed, incomplete or invalid submissions create no completion alert.",
-            qaNotes: "Submit a valid ePOD for the first stop of a multi-stop trip. Verify the message, the completed stop and the ongoing trip. Complete the last stop and verify Trip Completed. Attempt an incomplete submission and verify no completion alert."
+            qaNotes: "Submit a valid ePOD for the first stop of a multi-stop trip. Verify the alert includes the correct trip number and drop-off name, only that stop completes, and the trip remains Ongoing. Submit the final stop and verify Trip Completed. For a failed or incomplete submission, verify no completion alert. Confirm duplicate-submission handling with the backend team before adding it as an acceptance criterion."
           },
           "Notification Card: Trip Completed": notificationCardUisSpec("Created when the last remaining drop-off is completed and the trip status becomes COMPLETE or COMPLETED.", "#059669", true, "ePOD successfully submitted - {Trip Number}"),
           "Notification Card: Trip Cancelled": notificationCardUisSpec("Created when the trip status becomes CANCELLED or CANCELED.", "#ef4444"),
@@ -4109,7 +4265,7 @@
             "interaction": "Tap Settings.",
             "sysResponse": "Read the device registration status and open the corresponding screen.",
             "rules": "Unregistered → TMEx Registration. Registered → TMEx Settings.",
-            "qaNotes": "Test the gear before registration and again after selecting Okay.",
+            "qaNotes": "From the driver menu, tap the gear on an unregistered device and expect TMEx Registration. Complete registration, return to the menu, and tap again. Expect TMEx Settings.",
             design: {"spacing":"48px from top and 24px from right; 8px button padding","rounded":"No visible border","typography":"24px gear"},
             colors: [{"label":"Header","value":"#2a5d71"},{"label":"Icon","value":"#ffffff"}]
           },
@@ -4145,16 +4301,16 @@
             "description": "Indicate which TMEx screen the driver is viewing.",
             "interaction": "Read the page title.",
             "sysResponse": "Render the title from device registration status.",
-            "rules": "Use TMEx Registration before registration and TMEx Settings after registration.",
+            "rules": "Use the device registration status in TMSuite. A confirmed unregistered device opens TMEx Registration. A confirmed registered device opens TMEx Settings. The prototype simulates the check. An unavailable check needs a separate decision.",
             "qaNotes": "Select each screen in the UIS and verify its title. Complete registration and verify the title changes.",
             design: {"spacing":"40px top inset; 16px side and bottom padding; 12px gap after back button","rounded":"Flat header with shadow","typography":"18px bold Inter with wide letter spacing"},
             colors: [{"label":"Header","value":"#2a5d71"},{"label":"Title","value":"#ffffff"}]
           },
           "Device Registration Card": {
             "type": "Form",
-            "description": "Accept a security code to begin device registration. How It Works expands to reveal setup instructions.",
+            "description": "Accept a security code to begin device registration. How It Works keeps the setup instructions visible below the form.",
             "interaction": "Enter a code and tap Register Device.",
-            "sysResponse": "Validate the code with TMSuite. On success, open Terms & Conditions. On failure, show an inline error and allow retry.",
+            "sysResponse": "Check format before validating the code with TMSuite. A valid code opens Terms & Conditions. Invalid format or a rejected code displays an inline error and allows retry. Code validation starts the consent flow.",
             "rules": "Require exactly six ASCII letters or digits. Prototype accepts DEMO26. Production validates against TMSuite.",
             "qaNotes": "Try a five-character code, punctuation, an unknown six-character code, and DEMO26. Verify the first three fail and the last one opens Terms & Conditions.",
             design: {"spacing":"16px card padding; 12px form gaps; 10px input padding; 12px vertical button padding","rounded":"12px card; 8px input and button","typography":"14px bold heading and action; 10px uppercase label; 14px monospace code; 10px error"},
@@ -4163,20 +4319,20 @@
           "Terms & Conditions Modal": {
             "type": "Modal",
             "description": "Show scrollable Terms & Conditions with Agree and Decline.",
-            "interaction": "Read the terms, then tap Agree or Decline.",
+            "interaction": "Scroll to the end to enable Agree. Decline is available throughout.",
             "sysResponse": "Agree opens Location & Data Collection. Decline cancels the attempt and returns to Registration.",
-            "rules": "Show this modal after successful security-code validation.",
-            "qaNotes": "Verify content can be read. Test both actions and confirm Decline leaves the device unregistered.",
+            "rules": "Open after successful code validation. Start at the top and unlock Agree at the end, or immediately if all text fits. Once unlocked, Agree stays enabled until the modal is reopened.",
+            "qaNotes": "Verify Agree is disabled at the top and after a partial scroll when content overflows. Reach the end, scroll back up, and verify Agree stays enabled. Reopen and verify the gate resets. Decline leaves the device unregistered.",
             design: {"spacing":"20px outer inset; 16px header and footer padding; 20px scrollable body; 12px between actions; 90% max height","rounded":"24px panel; 12px actions","typography":"18px extra-bold heading; 14px body and bold action labels"},
             colors: [{"label":"Panel","value":"#ffffff"},{"label":"Backdrop base at 85% opacity","value":"#020617"},{"label":"Header and footer","value":"#f8fafc"},{"label":"Body text","value":"#475569"},{"label":"Agree","value":"#2a5d71"},{"label":"Agree text","value":"#ffffff"},{"label":"Decline","value":"#e2e8f0"},{"label":"Decline text","value":"#475569"}]
           },
           "Location Consent Modal": {
             "type": "Modal",
             "description": "Show scrollable Location & Data Collection information with Accept and Decline.",
-            "interaction": "Read the information, then tap Accept or Decline.",
+            "interaction": "Scroll to the end to enable Accept. Decline is available throughout.",
             "sysResponse": "Accept completes registration and shows confirmation on success. Decline cancels the attempt and returns to Registration.",
-            "rules": "Require Terms & Conditions agreement before requesting location consent.",
-            "qaNotes": "Test both actions. Verify success follows acceptance and that declining leaves the device unregistered.",
+            "rules": "Open after Agree in RTM-096. Start at the top and evaluate this dialog independently. Unlock Accept at the end, or immediately if all text fits. Reopening resets the gate.",
+            "qaNotes": "Agree to the terms and verify Accept starts disabled if the location consent content overflows. Scroll to the end and verify Accept becomes enabled. Repeat and decline to verify the device remains unregistered.",
             design: {"spacing":"20px outer inset; 16px header and footer padding; 20px scrollable body; 12px between actions; 90% max height","rounded":"24px panel; 12px actions","typography":"18px extra-bold heading; 14px body and bold action labels"},
             colors: [{"label":"Panel","value":"#ffffff"},{"label":"Backdrop base at 85% opacity","value":"#020617"},{"label":"Header and footer","value":"#f8fafc"},{"label":"Body text","value":"#475569"},{"label":"Accept","value":"#2a5d71"},{"label":"Accept text","value":"#ffffff"},{"label":"Decline","value":"#e2e8f0"},{"label":"Decline text","value":"#475569"}]
           },
@@ -4185,17 +4341,17 @@
             "description": "Confirm successful device registration.",
             "interaction": "Tap Okay.",
             "sysResponse": "Dismiss the confirmation and open TMEx Settings.",
-            "rules": "Display the confirmation only after successful registration.",
-            "qaNotes": "Complete registration and verify Okay opens TMEx Settings with a Registered badge.",
+            "rules": "Show confirmation after TMSuite confirms registration. Consent permits the registration attempt. The prototype simulates a successful response.",
+            "qaNotes": "Complete the two consent steps and verify Okay opens TMEx Settings with a Registered badge. Reject the code or decline either step and verify there is no success confirmation.",
             design: {"spacing":"20px outer inset; 24px panel padding; 16px content gaps; 80px icon container; 320px maximum width","rounded":"24px panel; circular icon container; 12px action","typography":"20px black-weight heading; 14px message and bold action; 36px check icon"},
             colors: [{"label":"Panel","value":"#ffffff"},{"label":"Backdrop base at 85% opacity","value":"#020617"},{"label":"Icon background","value":"#d1fae5"},{"label":"Check","value":"#10b981"},{"label":"Okay","value":"#2a5d71"},{"label":"Action text","value":"#ffffff"}]
           },
           "How It Works": {
-            "type": "Expandable help card",
+            "type": "Help card",
             "description": "Explain where to get the security code and what registration enables.",
-            "interaction": "Tap How It Works to expand or collapse.",
-            "qaNotes": "Verify the instructions open and close and the code field keeps its value.",
-            design: {"spacing":"16px card padding; 12px between steps; 24px step markers","rounded":"12px card; circular step markers","typography":"14px bold summary; 12px bold step heading; 10px helper text"},
+            "rules": "Keep all three steps visible on the registration page.",
+            "qaNotes": "Open TMEx Registration and verify the three steps are visible immediately and while entering the code.",
+            design: {"spacing":"16px card padding; 16px between steps; 32px step markers","rounded":"12px card; circular step markers","typography":"16px bold card and step headings; 14px helper text with relaxed line spacing"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"Heading","value":"#1e293b"},{"label":"Helper text","value":"#64748b"},{"label":"Marker","value":"#f1f5f9"}]
           }
         }
@@ -4208,7 +4364,7 @@
             "description": "Indicate which TMEx screen the driver is viewing.",
             "interaction": "Read the page title.",
             "sysResponse": "Render the title from device registration status.",
-            "rules": "Use TMEx Registration before registration and TMEx Settings after registration.",
+            "rules": "Use the device registration status in TMSuite. A confirmed unregistered device opens TMEx Registration. A confirmed registered device opens TMEx Settings. The prototype simulates the check. An unavailable check needs a separate decision.",
             "qaNotes": "Select each screen in the UIS and verify its title. Complete registration and verify the title changes.",
             design: {"spacing":"40px top inset; 16px side and bottom padding; 12px gap after back button","rounded":"Flat header with shadow","typography":"18px bold Inter with wide letter spacing"},
             colors: [{"label":"Header","value":"#2a5d71"},{"label":"Title","value":"#ffffff"}]
@@ -4219,7 +4375,7 @@
             "interaction": "Read device status and ID.",
             "sysResponse": "Use the Device ID returned for the registered device. The prototype uses a sample alphanumeric Device ID.",
             "rules": "Show the registered state after successful registration. Apply RTM-100 masking by default.",
-            "qaNotes": "Verify a registered device shows the correct status and the corresponding masked ID.",
+            "qaNotes": "Open TMEx Settings and verify the Registered badge and the matching masked Device ID. Open TMEx Registration for an unregistered device and verify both are hidden.",
             design: {"spacing":"16px card padding; 12px ID inset padding; badge padding 2px vertically and 8px horizontally","rounded":"12px card; 8px ID inset; pill badge","typography":"14px bold heading; 9px uppercase bold badge; 10px uppercase ID label; 14px bold monospace ID"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"ID inset","value":"#f8fafc"},{"label":"ID","value":"#334155"},{"label":"Badge","value":"#d1fae5"},{"label":"Badge text","value":"#047857"}]
           },
@@ -4229,37 +4385,37 @@
             "interaction": "Tap the eye button.",
             "sysResponse": "Toggle between the complete ID and a masked value.",
             "rules": "Default to masked. Show only the last four characters in the masked state.",
-            "qaNotes": "Open Settings, verify only the last four are visible, toggle twice, then reopen Settings.",
+            "qaNotes": "Verify only the final four characters are visible. Reveal the full ID, mask it again, then leave and reopen Settings. Verify the ID starts masked.",
             design: {"spacing":"28px square button; 4px padding; right-aligned in the Device ID row","rounded":"6px button with 1px border","typography":"Eye and eye-slash icons; accessible labels Show Device ID and Hide Device ID"},
             colors: [{"label":"Button","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"Icon","value":"#94a3b8"},{"label":"Hover icon","value":"#2a5d71"}]
           },
           "Location Reporting Status": {
-            "type": "Configuration display",
+            "type": "Collapsible configuration card",
             "description": "Display the current reporting mode and configured values as read-only.",
-            "interaction": "Read Current Configuration or tap Sync Settings.",
-            "sysResponse": "Render the latest applied configuration from TMSuite.",
+            "interaction": "Tap Show details to expand and Hide details to collapse. The chevron follows the current state. Tap Sync Settings in either state.",
+            "sysResponse": "Start collapsed. Show the Active or Paused badge beside the Location Reporting title in both views, with the paused hint below the header. Show the Battery Saving icon when collapsed and Battery Saving is active. Expanded shows Current Configuration, Last Location Sent, Pending Locations when present, and Battery Saving when active. Keep Sync Settings and its inline feedback visible in both views.",
             "rules": "Configure reporting only in TMSuite Web. Display the time interval, distance threshold, or both values joined by or / and for Either Condition / Both Conditions.",
-            "qaNotes": "Use the RTM-102 preview to select each web mode. Sync and verify the card displays the same values and distinguishes or from and.",
+            "qaNotes": "Open TMEx Settings and verify Show details is visible and reporting details are collapsed. Sync a different mode using RTM-103 and verify Settings synced appears below the button while the card stays collapsed. Select Show details to check the applied values and Hide details to return to the compact view.",
             design: {"spacing":"16px outer card padding; 12px inset padding; 8px between icon and value","rounded":"12px outer card; 8px inset","typography":"14px bold section heading and configuration value; 10px uppercase bold label"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Inset","value":"#f8fafc"},{"label":"Border","value":"#e2e8f0"},{"label":"Value","value":"#334155"},{"label":"Label","value":"#94a3b8"},{"label":"Icon","value":"#6366f1"}]
           },
           "Sync Settings Button": {
             "type": "Action button",
-            "description": "Fetch the reporting configuration from TMSuite Web and send the device’s current location to TMSuite.",
+            "description": "Fetch and apply the latest reporting configuration from TMSuite Web.",
             "interaction": "Tap Sync Settings.",
-            "sysResponse": "Show Syncing while the request runs. On success, display the fetched configuration and refresh Last Sync. If offline, save the location locally, keep the current settings, and explain that the location will upload automatically when online.",
-            "rules": "Support Time-Based, Distance-Based, Either Condition, and Both Conditions. Use RTM-103 for availability. Prevent concurrent syncs. Update Last Sync after the configuration fetch and location submission both succeed.",
-            "qaNotes": "Preview all four web modes. Verify one configuration fetch and one current-location submission per sync. Repeat the sync and verify Last Sync resets to 0 minutes ago. Verify an offline sync preserves the previous settings and timestamp until a location upload succeeds. A separate manual sync can refresh the web configuration after reconnecting.",
+            "sysResponse": "Show Syncing while the request runs. On success, apply the fetched configuration and show Settings synced below the button in either view. If offline, retain the current configuration and show the reconnect message in the same place. Preserve the current expanded or collapsed state.",
+            "rules": "Support Time-Based, Distance-Based, Either Condition, and Both Conditions. Use RTM-104 for availability. Prevent concurrent syncs. The action does not send or queue a location report or update Last Location Sent.",
+            "qaNotes": "With Simulated connection set to Online, preview all four web modes. Verify each sync applies the selected configuration while preserving the pending count and Last Location Sent. Select Offline and try a different web configuration. Verify Sync Settings preserves the current settings and displays the retry message. Select Online and tap Sync Settings again to apply the new configuration.",
             design: {"spacing":"Full width; 12px vertical padding; 8px between icon and label","rounded":"8px with shadow","typography":"14px bold label; Syncing replaces Sync Settings during the request"},
             colors: [{"label":"Button","value":"#2a5d71"},{"label":"Hover","value":"#41869e"},{"label":"Label","value":"#ffffff"}]
           },
           "Sync Settings Availability": {
             "type": "Action button",
-            "description": "Disable Sync Settings during Battery Saving with a charging override.",
-            "interaction": "Connect or disconnect power during Battery Saving.",
-            "sysResponse": "Disable at or below the configured threshold while unplugged. Re-enable while charging or above the threshold.",
-            "rules": "In the prototype the threshold is 20%. Prevent duplicate syncs while a request is running.",
-            "qaNotes": "Test 21%, 20%, and 19%. Toggle Charging at 20% and verify the button availability.",
+            "description": "Enable Sync Settings regardless of battery level or charging status.",
+            "interaction": "Tap Sync Settings.",
+            "sysResponse": "Disable the button during a sync. Re-enable the button when the sync finishes.",
+            "rules": "Automatic reporting continues to follow RTM-105. If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-103.",
+            "qaNotes": "Verify Sync Settings is available at 21%, 20%, and 19%, with Charging on and off. At or below 20%, verify Battery Saving still displays the Low Battery Tracking Interval. Verify the button is disabled during a sync and re-enabled when it finishes.",
             design: {"spacing":"Full width; 12px vertical padding; 8px between icon and label","rounded":"8px with shadow","typography":"14px bold label; disabled action uses 50% opacity and a disabled cursor"},
             colors: [{"label":"Enabled button","value":"#2a5d71"},{"label":"Enabled hover","value":"#41869e"},{"label":"Label","value":"#ffffff"}]
           },
@@ -4278,28 +4434,51 @@
             "description": "Show three lines when active: Battery Saving Enabled, Low battery threshold: {threshold}%, and Reporting every {interval} min.",
             "interaction": "Change battery level in the UIS battery simulation.",
             "sysResponse": "Apply the configured Low Battery Tracking Interval at or below the threshold. Restore standard reporting above the threshold.",
-            "rules": "Production uses both values from TMSuite. Prototype uses 20% and 30 minutes. Charging controls button availability under RTM-103.",
+            "rules": "Production uses both values from TMSuite. Prototype uses 20% and 30 minutes. Apply the Low Battery Tracking Interval at or below the configured Low Battery Threshold regardless of charging status.",
             "qaNotes": "At 19% and 20%, verify the heading, Low battery threshold: 20%, and Reporting every 30 min. Confirm the status stays visible while charging and clears at 21%.",
             design: {"spacing":"12px above the status; 16px battery icon column and 8px gap","rounded":"Plain row with no enclosing border","typography":"12px bold heading and 12px regular details, spaced 4px apart"},
             colors: [{"label":"Status","value":"#92400e"},{"label":"Battery icon","value":"#b45309"},{"label":"Card","value":"#ffffff"}]
           },
+          "Registration After Web Removal": {
+            type: "Registration status",
+            description: "Return to TMEx Registration when a web check confirms that TMSuite removed the GPS registration.",
+            rules: "Show the standard security code form and pause location reporting. The preview holds queued reports during revocation. Successful re-registration starts with a fresh reporting history and queue.",
+            qaNotes: "Choose GPS removed in TMSuite Web and verify the TMEx Registration title and security code form appear. Complete registration with the demo code and verify TMEx Settings returns."
+          },
+          "Location Updates": {
+            type: "Reporting status",
+            description: "Show an Active badge beside Location Reporting when the app can capture location. Show a Paused badge and “Check location settings.” below the header when device location is off or the app lacks location permission. The UIS combines these cases under Location unavailable.",
+            rules: "Reevaluate when location availability changes. Pause new captures when location is unavailable and resume when it returns. An internet outage alone leaves Location Updates Active if capture is available. Show captured reports waiting to upload under Pending Locations.",
+            qaNotes: "Switch between Location available and Location unavailable. Verify the status changes from Active to Paused and the hint appears only when paused. Change the simulated internet connection and verify Location Updates stays the same."
+          },
           "Pending Locations": {
             type: "Read-only count",
-            description: "Show how many automatic and manual location reports are saved locally and waiting to upload. Treat a connection too weak to upload as offline.",
-            rules: "Queue each captured report once, including reports from offline Sync Settings attempts. Retry queued reports automatically when the internet connection recovers. Reduce the count only when TMSuite acknowledges a report. Retain failed retries and hide the line when the count reaches zero.",
-            qaNotes: "Select Offline, trigger a location report, then tap Sync Settings. Verify both reports count as pending and Last Sync stays unchanged. Select Online and verify both reports upload automatically. The line disappears and Last Sync updates.",
-            design: { spacing: "Below Sync Settings or Battery Saving; 12px top gap; 16px icon column and 8px gap", rounded: "Plain row with a subtle divider only when both statuses are visible", typography: "12px label and right-aligned semibold count with tabular digits" },
+            description: "Show the count of locally queued reports and “Uploads resume when connected” below Last Location Sent when the details are expanded. Treat a connection too weak to upload as offline.",
+            rules: "Queue each captured report once. Retry queued reports automatically when the internet connection recovers. Reduce the count only when TMSuite acknowledges a report. Retain failed retries and hide the line when the count reaches zero.",
+            qaNotes: "Select Offline and trigger a location report. Verify one report is pending and Last Location Sent is unchanged. Tap Sync Settings and verify the count stays at one. Select Online and verify the report uploads automatically, the line disappears, and Last Location Sent updates.",
+            design: { spacing: "Below Last Location Sent with 12px above and below the divider; 16px icon column and 8px gap", rounded: "Plain row inside the timestamp card", typography: "12px label and right-aligned semibold count with tabular digits" },
             colors: [{ label: "Text and location icon", value: "#475569" }, { label: "Divider", value: "#e2e8f0" }]
           },
-          "Last Sync": {
+          "Last Location Sent": {
             "type": "Read-only timestamp",
             "description": "Show the local time of the last successful location upload and the elapsed minutes.",
-            "interaction": "Tap Sync Settings, then read Last Sync.",
-            "sysResponse": "Set the timestamp when a manual sync or automatic location upload succeeds. Start at 0 minutes elapsed and refresh the elapsed value as time passes.",
-            "rules": "Use the device’s local time and date followed by elapsed minutes. Retain the previous timestamp if the sync fails.",
-            "qaNotes": "Verify the empty state, 0 minutes immediately after sync, 1 minute after a minute passes, and reset after a second successful sync.",
+            "interaction": "Check this timestamp and Pending Locations when dispatch reports a stale vehicle location.",
+            "sysResponse": "Set the timestamp when a location upload succeeds. Start at 0 minutes elapsed and refresh the elapsed value as time passes.",
+            "rules": "Use the device’s local time and date followed by elapsed minutes. Retain the previous timestamp if a location upload fails.",
+            "qaNotes": "Verify No location sent yet before the first acknowledgement. Upload a report and verify the local timestamp and 0 minutes ago. Queue a report offline or sync settings and verify the time stays the same. Reconnect and verify it updates after TMSuite accepts the queued report.",
             design: {"spacing":"12px inset padding; 16px bottom margin; 4px below label; 8px between clock and value","rounded":"8px inset with a 1px border","typography":"10px uppercase bold label; 14px bold timestamp or empty-state text; 12px muted elapsed minutes on the next line"},
             colors: [{"label":"Inset","value":"#f8fafc"},{"label":"Border","value":"#e2e8f0"},{"label":"Label","value":"#94a3b8"},{"label":"Value","value":"#334155"},{"label":"Clock","value":"#6366f1"},{"label":"Elapsed Time","value":"#64748b"}]
+          }
+        }
+      },
+      "Any app screen": {
+        purpose: "App-wide interactions that can appear over the current screen.",
+        components: {
+          "Sound and Vibration Reminder": {
+            type: "Device settings reminder",
+            description: "Remind the driver to turn on sound or vibration when both are off on the device.",
+            rules: "Check on app open and return to the foreground, from any screen and regardless of trip status. Show once per session while both remain off. Reset when either is on.",
+            qaNotes: "With both off, simulate opening the app and dismiss the reminder. Simulate returning to the app and verify it stays dismissed. Select either setting on, then switch both off and simulate returning again to verify the reminder can appear."
           }
         }
       },
@@ -5584,8 +5763,55 @@
       clearUISHighlight();
     }
 
+    let soundReminderShown = false;
+
+    function showDockAlertPreview(newSession = false) {
+      const alertState = document.getElementById('uis-dock-alert-state').value;
+      const result = document.getElementById('uis-dock-alert-result');
+      if (newSession) soundReminderShown = false;
+      if (alertState !== 'silent') {
+        soundReminderShown = false;
+        result.textContent = 'No reminder. Sound or vibration is available.';
+        return;
+      }
+      if (soundReminderShown) {
+        result.textContent = 'The reminder has already been shown this session.';
+        return;
+      }
+      soundReminderShown = true;
+      result.textContent = '';
+      document.getElementById('dock-alert-preview-title').textContent = 'Sound and vibration are off';
+      document.getElementById('dock-alert-preview-message').textContent = 'Turn on sound or vibration to notice alerts.';
+      const dismiss = document.getElementById('dock-alert-preview-dismiss');
+      dismiss.textContent = 'Not now';
+      document.getElementById('dock-alert-preview-settings').classList.remove('hidden');
+      document.getElementById('modal-dock-alert-preview').classList.remove('hidden');
+      dismiss.focus();
+    }
+
+    function openDockAlertPreviewSettings() {
+      document.getElementById('dock-alert-preview-title').textContent = 'Android settings preview';
+      document.getElementById('dock-alert-preview-message').textContent = 'Open the device sound and vibration settings.';
+      document.getElementById('dock-alert-preview-settings').classList.add('hidden');
+      const dismiss = document.getElementById('dock-alert-preview-dismiss');
+      dismiss.textContent = 'Back to app';
+      dismiss.focus();
+    }
+
+    function closeDockAlertPreview(restoreFocus = true) {
+      document.getElementById('modal-dock-alert-preview').classList.add('hidden');
+      if (restoreFocus) document.getElementById('uis-open-dock-alert-preview')?.focus();
+    }
+
+    function resetDockAlertPreview() {
+      closeDockAlertPreview(false);
+      if (document.getElementById('uis-dock-alert-state').value !== 'silent') soundReminderShown = false;
+      document.getElementById('uis-dock-alert-result').textContent = '';
+    }
+
     function closeAllModals() {
       registrationPending = false;
+      closeDockAlertPreview(false);
       document.querySelectorAll('#modal-terms-conditions, #modal-consent, #modal-registration-success, #modal-map, #modal-camera, #modal-pod-capture, #modal-dock, #modal-geofence-warning').forEach(el => el.classList.add('hidden'));
       if (typeof closeShade === 'function') closeShade();
     }
@@ -5742,7 +5968,7 @@
       if (isUisEditMode) cancelUisEdits();
       clearUISHighlight();
       const id = document.getElementById("uis-rtm-select").value;
-      populateScreens(null, /^RTM-(09[3-9]|10[0-689])$/.test(id));
+      populateScreens(null, id === 'Reporting Issues Preview' || /^RTM-(09[3-9]|10[0-9]|11[01])$/.test(id));
     }
     function onUISScreenChange() { 
       if (isUisEditMode) cancelUisEdits();
@@ -5775,20 +6001,26 @@
       updateUisHeaderControls();
 
       const isBatteryDrawer = componentName === 'Battery Saving Drawer Notification';
-      if (shouldNavigate && !isBatteryDrawer) navigateToUisScreen(screenName);
+      const isLocationDrawer = componentName === 'Location Updates Drawer Notification';
+      const isDockAlertPreview = componentName === 'Sound and Vibration Reminder';
+      if (shouldNavigate && !isBatteryDrawer && !isLocationDrawer) navigateToUisScreen(screenName);
       clearUISHighlight();
       const isUisOpen = !document.getElementById('uis-panel').hidden;
-      if (isBatteryDrawer && isUisOpen) {
+      if ((isBatteryDrawer || isLocationDrawer) && isUisOpen) {
         closeAllModals();
         if (state.currentScreen !== 'launcher') navigateTo('launcher');
-        isUisBatteryDrawerPreview = true;
-        renderBatterySavingDrawer();
+        if (isBatteryDrawer) {
+          isUisBatteryDrawerPreview = true;
+          renderBatterySavingDrawer();
+        } else {
+          renderLocationUpdatesDrawerPreview('active');
+        }
         openShade();
       } else if (componentName === 'Battery Saving Notification' && isUisOpen) {
         showBatterySavingToast(true);
       } else if (componentName === 'App Toast Notification Banner' && isUisOpen) {
         showToast('Drop-Off Completed', 'ePOD successfully submitted - E0-123 - Puregold Paranaque', null, true);
-      } else {
+      } else if (!isDockAlertPreview) {
         setTimeout(() => {
           if (document.getElementById('uis-component-select').value !== componentName ||
               document.getElementById('uis-screen-select').value !== screenName) return;
@@ -5802,7 +6034,15 @@
         return;
       }
 
-      const reportingPreview = document.getElementById('uis-rtm-select').value === 'RTM-102' ?
+      const selectedRtm = document.getElementById('uis-rtm-select').value;
+      const technicalSpec = RTM_TECHNICAL_SPECS[selectedRtm];
+      const technicalSpecSection = technicalSpec === undefined ? '' :
+        `<section class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          <h3 class="mb-2 font-bold text-slate-900">Technical Specification</h3>
+          <p class="whitespace-pre-wrap leading-relaxed">${escUIS(technicalSpec || 'No technical specification recorded in the RTM.')}</p>
+        </section>`;
+
+      const reportingPreview = selectedRtm === 'RTM-103' ?
         `<section class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
           <label for="uis-reporting-mode" class="block font-bold">Preview TMSuite Web configuration</label>
           <select id="uis-reporting-mode" class="my-2 w-full rounded-lg border border-slate-300 bg-white p-2" onchange="previewWebReportingMode(this.value)">
@@ -5817,10 +6057,36 @@
               <output id="uis-reporting-example">${escUIS(REPORTING_MODE_EXAMPLES[state.demoWebReportingMode])}</output>
             </div>
           </div>
-          <p class="mt-2 text-xs text-slate-500">Tap Sync Settings on the prototype to apply this simulated web configuration.</p>
+          <label for="uis-sync-connection" class="mt-3 block font-bold">Simulated connection</label>
+          <select id="uis-sync-connection" class="my-2 w-full rounded-lg border border-slate-300 bg-white p-2" onchange="setDemoLocationConnection(this.value)">
+            <option value="online" ${state.demoLocationConnection === 'online' ? 'selected' : ''}>Online</option>
+            <option value="offline" ${state.demoLocationConnection === 'offline' ? 'selected' : ''}>Offline</option>
+          </select>
+          <p class="text-xs text-slate-500">Tap Sync Settings on the prototype to try the selected connection and web configuration.</p>
         </section>` : '';
 
-      const pendingPreview = componentName === 'Pending Locations' ?
+      const locationStatusPreview = selectedRtm === 'RTM-101' ?
+        `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          <label for="uis-location-updates-status" class="block font-bold">Preview Location Updates</label>
+          <select id="uis-location-updates-status" class="w-full rounded border border-slate-300 p-2" onchange="setDemoReportingIssue(this.value)">
+            <option value="none" ${state.demoReportingIssue === 'none' ? 'selected' : ''}>Active</option>
+            <option value="permission-off" ${state.demoReportingIssue === 'permission-off' ? 'selected' : ''}>Paused</option>
+            ${state.demoReportingIssue === 'registration-removed' ? '<option value="" selected disabled>Select a status</option>' : ''}
+          </select>
+        </section>` : '';
+
+      const isReportingIssue = ['Registration After Web Removal', 'Location Updates'].includes(componentName);
+      const issuePreview = isReportingIssue ?
+        `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          <label for="uis-reporting-issue" class="block font-bold">Simulated reporting state</label>
+          <select id="uis-reporting-issue" class="w-full rounded border border-slate-300 p-2" onchange="setDemoReportingIssue(this.value)">
+            ${Object.entries({ none: 'Location available', 'registration-removed': 'GPS removed in TMSuite Web', 'permission-off': 'Location unavailable' }).map(([value, label]) =>
+              `<option value="${value}" ${value === state.demoReportingIssue ? 'selected' : ''}>${label}</option>`
+            ).join('')}
+          </select>
+        </section>` : '';
+
+      const pendingPreview = isReportingIssue || ['Last Location Sent', 'Pending Locations'].includes(componentName) ?
         `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
           <label for="uis-location-connection" class="block font-bold">Simulated connection</label>
           <select id="uis-location-connection" class="w-full rounded border border-slate-300 p-2" onchange="setDemoLocationConnection(this.value)">
@@ -5849,7 +6115,32 @@
           </div>
         </div>`).join('');
 
-      content.innerHTML = reportingPreview + pendingPreview + powerPreview + `
+      const locationDrawerPreview = isLocationDrawer ?
+        `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          <label for="uis-location-drawer-status" class="block font-bold">Preview location updates</label>
+          <select id="uis-location-drawer-status" class="w-full rounded border border-slate-300 p-2" onchange="renderLocationUpdatesDrawerPreview(this.value); openShade()">
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+          </select>
+        </section>` : '';
+
+      const dockAlertPreview = isDockAlertPreview ?
+        `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          <label for="uis-dock-alert-state" class="block font-bold">Simulated device sound and vibration</label>
+          <select id="uis-dock-alert-state" class="w-full rounded border border-slate-300 p-2" onchange="resetDockAlertPreview()">
+            <option value="silent">Sound and vibration off</option>
+            <option value="sound">Sound only</option>
+            <option value="vibration">Vibration only</option>
+            <option value="both">Sound and vibration on</option>
+          </select>
+          <div class="flex flex-wrap gap-2">
+            <button id="uis-open-dock-alert-preview" type="button" onclick="showDockAlertPreview(true)" class="rounded-lg bg-slate-100 px-3 py-2 font-semibold">Open app</button>
+            <button type="button" onclick="showDockAlertPreview()" class="rounded-lg bg-slate-100 px-3 py-2 font-semibold">Return to app</button>
+          </div>
+          <p id="uis-dock-alert-result" class="empty:hidden text-slate-600" role="status"></p>
+        </section>` : '';
+
+      content.innerHTML = reportingPreview + locationStatusPreview + issuePreview + pendingPreview + powerPreview + locationDrawerPreview + dockAlertPreview + technicalSpecSection + `
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:start;border-bottom: 1px solid #f1f5f9;padding-bottom: 12px;margin-bottom:12px;">
             <div>
@@ -5996,7 +6287,13 @@
     }
 
     function clearUISHighlight() {
+      closeDockAlertPreview(false);
       if (isUisToastPreview) hideToast();
+      const locationDrawerPreview = document.getElementById('location-updates-drawer-preview');
+      if (!locationDrawerPreview.classList.contains('hidden')) {
+        locationDrawerPreview.classList.add('hidden');
+        closeShade();
+      }
       if (isUisBatteryDrawerPreview) {
         isUisBatteryDrawerPreview = false;
         renderBatterySavingDrawer();
@@ -6143,9 +6440,9 @@
       } else if (screenName === 'Notification' && componentName.startsWith('Notification Card: ')) {
         ensureUisNotificationPreview(componentName.slice('Notification Card: '.length));
       } else if (componentName === 'Terms & Conditions Modal' || componentName === 'T&C Agree Button') {
-        document.getElementById('modal-terms-conditions')?.classList.remove('hidden');
+        openRegistrationConsent('modal-terms-conditions');
       } else if (componentName === 'Location Consent Modal' || componentName === 'Consent Accept Button') {
-        document.getElementById('modal-consent')?.classList.remove('hidden');
+        openRegistrationConsent('modal-consent');
       } else if (componentName === 'Registration Success Modal' || componentName === 'Success OK Button') {
         document.getElementById('modal-registration-success')?.classList.remove('hidden');
       } else if (componentName === 'Geofence Warning Modal') {
@@ -6163,6 +6460,7 @@
       let target = null;
       try { target = document.querySelector(selector); } catch (e) { return; }
       if (!target) return;
+      if (target.closest('#reporting-details')) setReportingDetailsExpanded(true);
       
       target.classList.add('uis-highlight');
       target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
