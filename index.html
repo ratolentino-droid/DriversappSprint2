@@ -1155,7 +1155,6 @@
         <label style="display:block;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Select RTM</label>
         <select id="uis-rtm-select" onchange="onUISRtmChange()" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:#1e293b;outline:none;cursor:pointer;">
           <option value="All (Unfiltered)">All (Unfiltered)</option>
-          <option value="Reporting Issues Preview">Reporting Issues (Preview)</option>
           <option value="RTM-093">RTM-093 (Settings Icon)</option>
           <option value="RTM-094">RTM-094 (Settings Page Naming)</option>
           <option value="RTM-095">RTM-095 (Device Registration)</option>
@@ -4024,7 +4023,6 @@
 
     const RTM_MAPPING = {
       "RTM-107": { "TMEx Settings": ["Pending Locations"] },
-      "Reporting Issues Preview": { "TMEx Settings": ["Registration After Web Removal", "Location Updates"] },
       "RTM-108": { "Android Launcher": ["Location Updates Drawer Notification"] },
       "RTM-109": { "Android Launcher": ["Battery Saving Drawer Notification"], "TMEx Settings": ["Battery Saving Notification"] },
       "RTM-075-01": { "Menu": ["Trip Navigation Link"] },
@@ -5984,7 +5982,7 @@
       if (isUisEditMode) cancelUisEdits();
       clearUISHighlight();
       const id = document.getElementById("uis-rtm-select").value;
-      populateScreens(null, id === 'Reporting Issues Preview' || /^RTM-(09[3-9]|10[0-9]|11[01])$/.test(id));
+      populateScreens(null, /^RTM-(09[3-9]|10[0-9]|11[01])$/.test(id));
     }
     function onUISScreenChange() { 
       if (isUisEditMode) cancelUisEdits();
