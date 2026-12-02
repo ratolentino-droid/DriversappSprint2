@@ -212,13 +212,30 @@
         <div class="px-4 pb-2 flex-1 overflow-y-auto custom-scrollbar">
           <div class="text-white/50 text-[10px] font-bold mb-3 uppercase tracking-widest px-1">Notifications</div>
           <div id="location-updates-drawer-preview" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg" role="status">
-            <button type="button" onclick="closeShade(); navigateTo('settings', true)" class="flex w-full items-start gap-3 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-              <i id="location-updates-drawer-icon" class="fa-solid fa-location-dot mt-0.5 text-emerald-300" aria-hidden="true"></i>
-              <span>
-                <span id="location-updates-drawer-title" class="block text-sm font-bold text-white">Location Updates Active</span>
-                <span id="location-updates-drawer-hint" class="hidden mt-1 text-xs text-slate-400">Check location settings.</span>
+            <button type="button" onclick="closeShade(); navigateTo('settings', true)" class="block w-full rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+              <span class="mb-2 flex items-center gap-2">
+                <span class="flex h-5 w-5 items-center justify-center rounded bg-[#2a5d71] shadow-inner"><i class="fa-solid fa-truck-fast text-[9px] text-white" aria-hidden="true"></i></span>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Driver's App</span>
+              </span>
+              <span class="flex items-start gap-3">
+                <i id="location-updates-drawer-icon" class="fa-solid fa-location-dot mt-0.5 text-emerald-300" aria-hidden="true"></i>
+                <span>
+                  <span id="location-updates-drawer-title" class="block text-sm font-bold text-white">Location Updates Active</span>
+                  <span id="location-updates-drawer-hint" class="hidden mt-1 text-xs text-slate-400">Check location settings.</span>
+                </span>
               </span>
             </button>
+          </div>
+          <div id="drop-off-completed-drawer-preview" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg">
+            <div class="mb-2 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="flex h-5 w-5 items-center justify-center rounded bg-[#2a5d71] shadow-inner"><i class="fa-solid fa-truck-fast text-[9px] text-white" aria-hidden="true"></i></span>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Driver's App</span>
+              </div>
+              <span class="text-[10px] font-medium text-slate-500">now</span>
+            </div>
+            <p class="text-sm font-bold text-white">Drop-Off Completed</p>
+            <p class="mt-1 text-xs text-slate-400">ePOD successfully submitted - E0-123 - Puregold Paranaque</p>
           </div>
           <div id="battery-saving-os-notification" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg" role="status">
             <div class="flex items-start gap-3">
@@ -4044,7 +4061,7 @@
       "RTM-111": { "Any app screen": ["Sound and Vibration Reminder"] },
       "RTM-110": {
         "Notification": ["Notification Card: Drop-Off Completed", "Notification Card: Trip Completed", "App Toast Notification Banner"],
-        "Android Launcher": ["Push Notification Alert", "Persistent OS Notification"]
+        "Android Launcher": ["Drop-Off Completed Drawer Notification", "Push Notification Alert", "Persistent OS Notification"]
       },
       "RTM-078-09": { "Notification": ["Notification Page Header", "Notif Back Button"] },
       "RTM-087-13": { "Add ePOD (Steps 1-4)": ["Step 3: Capture Signed Receipt Block", "Capture Signed Receipt", "Open Camera"] },
@@ -4096,10 +4113,17 @@
             design: { spacing: "48px from top; 16px side insets; 12px padding; 6px below metadata row", rounded: "16px with translucent border and shadow", typography: "14px bold title; 11px message; 10px bold uppercase app label; 9px timestamp" },
             colors: [{label: "Card base at 95% opacity", value: "#ffffff"}, {label: "Title", value: "#1e293b"}, {label: "Message", value: "#475569"}]
           },
+          "Drop-Off Completed Drawer Notification": {
+            type: "Device notification preview",
+            description: "Preview the device drawer notification for a completed drop-off when the trip still has stops remaining.",
+            behavior: "Show the Driver’s App name and logo above Drop-Off Completed. Include the trip number and drop-off location in the message.",
+            qaNotes: "Open this preview and verify the drawer shows the Driver’s App header, Drop-Off Completed, and the sample trip number and drop-off.",
+            design: { spacing: "16px card padding; 8px below app header", rounded: "16px with a 1px border", typography: "11px app name, 14px bold title, 12px message" }
+          },
           "Location Updates Drawer Notification": {
             type: "Device notification preview",
             description: "Show the current Location Updates state in the Android notification drawer.",
-            behavior: "Update one entry in place. Show Location Updates Active or Location Updates Paused. Include “Check location settings.” only when paused.",
+            behavior: "Show the Driver’s App name and logo above the status. Update one entry in place. Show Location Updates Active or Location Updates Paused. Include “Check location settings.” only when paused.",
             interaction: "Tap the notification to open TMEx Settings.",
             qaNotes: "Switch between Active and Paused in the UIS. Verify the same drawer entry changes title and that the hint appears only when paused. Tap either state and verify the drawer closes and TMEx Settings opens.",
             design: { spacing: "16px card padding; 12px icon-to-content gap", rounded: "16px with a 1px border", typography: "14px bold title and 12px hint" },
@@ -6016,18 +6040,21 @@
 
       const isBatteryDrawer = componentName === 'Battery Saving Drawer Notification';
       const isLocationDrawer = componentName === 'Location Updates Drawer Notification';
+      const isDropOffDrawer = componentName === 'Drop-Off Completed Drawer Notification';
       const isDockAlertPreview = componentName === 'Sound and Vibration Reminder';
-      if (shouldNavigate && !isBatteryDrawer && !isLocationDrawer) navigateToUisScreen(screenName);
+      if (shouldNavigate && !isBatteryDrawer && !isLocationDrawer && !isDropOffDrawer) navigateToUisScreen(screenName);
       clearUISHighlight();
       const isUisOpen = !document.getElementById('uis-panel').hidden;
-      if ((isBatteryDrawer || isLocationDrawer) && isUisOpen) {
+      if ((isBatteryDrawer || isLocationDrawer || isDropOffDrawer) && isUisOpen) {
         closeAllModals();
         if (state.currentScreen !== 'launcher') navigateTo('launcher');
         if (isBatteryDrawer) {
           isUisBatteryDrawerPreview = true;
           renderBatterySavingDrawer();
-        } else {
+        } else if (isLocationDrawer) {
           renderLocationUpdatesDrawerPreview('active');
+        } else {
+          document.getElementById('drop-off-completed-drawer-preview').classList.remove('hidden');
         }
         openShade();
       } else if (componentName === 'Battery Saving Notification' && isUisOpen) {
@@ -6303,10 +6330,12 @@
     function clearUISHighlight() {
       closeDockAlertPreview(false);
       if (isUisToastPreview) hideToast();
-      const locationDrawerPreview = document.getElementById('location-updates-drawer-preview');
-      if (!locationDrawerPreview.classList.contains('hidden')) {
-        locationDrawerPreview.classList.add('hidden');
-        closeShade();
+      for (const id of ['location-updates-drawer-preview', 'drop-off-completed-drawer-preview']) {
+        const drawerPreview = document.getElementById(id);
+        if (!drawerPreview.classList.contains('hidden')) {
+          drawerPreview.classList.add('hidden');
+          closeShade();
+        }
       }
       if (isUisBatteryDrawerPreview) {
         isUisBatteryDrawerPreview = false;
