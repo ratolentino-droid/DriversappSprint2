@@ -4478,6 +4478,22 @@
             type: "Device settings reminder",
             description: "Remind the driver to turn on sound or vibration when both are off on the device.",
             rules: "Check on app open and return to the foreground, from any screen and regardless of trip status. Show once per session while both remain off. Reset when either is on.",
+            interaction: "Place Not now on the left and Open settings on the right. Keep both actions visible and allow them to wrap on narrow screens.",
+            design: {
+              spacing: "Center the dialog over the current screen. Use 20px outer insets and card padding, a 384px maximum width, 12px below the icon, 8px between title and message, and 20px before the actions. Use an 8px gap between buttons.",
+              rounded: "16px card radius with shadow and 8px button radius.",
+              typography: "18px muted bell icon and bold title. Use 14px body text with relaxed line spacing and 14px semibold button labels."
+            },
+            colors: [
+              { label: "Dialog", value: "#ffffff" },
+              { label: "Backdrop at 75% opacity", value: "#020617" },
+              { label: "Muted bell icon", value: "#b45309" },
+              { label: "Title", value: "#0f172a" },
+              { label: "Message", value: "#475569" },
+              { label: "Open settings", value: "#2a5d71" },
+              { label: "Open settings text", value: "#ffffff" },
+              { label: "Not now text", value: "#334155" }
+            ],
             qaNotes: "With both off, simulate opening the app and dismiss the reminder. Simulate returning to the app and verify it stays dismissed. Select either setting on, then switch both off and simulate returning again to verify the reminder can appear."
           }
         }
