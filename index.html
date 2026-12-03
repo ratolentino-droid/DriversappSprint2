@@ -9,6 +9,273 @@
   
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    #view-settings:has(#reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]):not(.hidden)) {
+      background: #edf3f5;
+    }
+    #view-settings:has(#reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]):not(.hidden)) > header {
+      background: linear-gradient(110deg, #133544, #245a69);
+    }
+    #tmex-settings-content:has(#reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]):not(.hidden)) {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #tmex-settings-content:has(#reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]):not(.hidden)) > * {
+      margin-block: 0;
+    }
+    #reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]) {
+      border-radius: 18px;
+      box-shadow: 0 8px 20px #203b4c12;
+    }
+    #reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]) #btn-reporting-details {
+      border-radius: 8px;
+      padding-inline: 8px;
+      font-size: 12px;
+    }
+    #reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]) #btn-sync-settings {
+      min-height: 44px;
+      box-shadow: none;
+    }
+    #reporting-card[data-design="driver"]:not(.hidden) {
+      display: flex;
+      flex-direction: column;
+      border-color: #2a5867;
+      background: radial-gradient(ellipse at 100% 0%, #317486 0, transparent 65%), #153946;
+    }
+    #reporting-card[data-design="driver"] #reporting-details {
+      order: 1;
+      margin-top: 16px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+    }
+    #reporting-card[data-design="driver"] #reporting-header {
+      border-bottom: 0;
+    }
+    #reporting-card[data-design="driver"] #reporting-header h2 { color: #fff; }
+    #reporting-card[data-design="driver"] #btn-reporting-details {
+      background: #102b36;
+      color: #f1f9fa;
+    }
+    #reporting-card[data-design="driver"] #collapsed-battery-saving-icon,
+    #reporting-card[data-design="driver"] #location-reporting-availability-hint,
+    #reporting-card[data-design="driver"] #sync-settings-status.text-amber-800 { color: #fde68a; }
+    #reporting-card[data-design="driver"] #sync-settings-status.text-emerald-700 { color: #a7f3d0; }
+    #reporting-card[data-design="driver"] #btn-sync-settings {
+      background: #e4f6f6;
+      color: #133b49;
+    }
+    #reporting-card[data-design="driver"] #btn-sync-settings:hover { background: #fff; }
+    #reporting-driver-status { display: none; }
+    #reporting-card[data-design="driver"] #reporting-driver-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 48px;
+      border: 1px solid #ffffff38;
+      background: #112f3bbc;
+      color: #e4f5f8;
+    }
+    #reporting-card[data-design="status"] {
+      border-color: #cddce2;
+    }
+    #reporting-card[data-design="status"] #btn-reporting-details {
+      background: #eaf2f5;
+    }
+    #last-location-summary { display: none; }
+    #reporting-card[data-design="status"]:has(#reporting-details.hidden) #last-location-summary {
+      display: grid;
+      gap: 4px;
+      border: 1px solid #cce0e6;
+      border-radius: 12px;
+      background: linear-gradient(120deg, #edf7f8, #f5faff);
+      padding: 12px 14px;
+    }
+    #reporting-card[data-design="status"] #last-location-summary-value {
+      font-size: 22px;
+      font-weight: 750;
+      line-height: 1.2;
+      letter-spacing: -.025em;
+      color: #173d4e;
+      overflow-wrap: anywhere;
+    }
+    #reporting-card[data-design="operations"] {
+      border: 1px solid #c9d8df;
+      box-shadow: inset 0 3px #336477, 0 8px 20px #203b4c12;
+    }
+    #reporting-card[data-design="operations"] #btn-reporting-details {
+      background: #f0f4f7;
+    }
+    #reporting-card[data-design="operations"] #reporting-priority-status > :not(.hidden) {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    #reporting-card[data-design="operations"] #reporting-priority-status #pending-locations {
+      margin: 0 0 12px;
+      border-width: 0 0 0 3px;
+      border-color: #527cb4;
+      background: #edf4fd;
+      color: #244764;
+    }
+    #reporting-card[data-design="operations"] #pending-location-count {
+      border-radius: 999px;
+      background: #d7e8fa;
+      padding: 2px 8px;
+    }
+    #reporting-card[data-design="operations"] #reporting-priority-status #battery-saving-status {
+      border-left: 3px solid #af711b;
+      background: #fff5df;
+    }
+    #battery-saving-compact-label { display: none; }
+    #reporting-card[data-design="operations"]:has(#reporting-details.hidden) #reporting-priority-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #reporting-card[data-design="operations"]:has(#reporting-details.hidden) #reporting-priority-status > :not(.hidden) {
+      margin: 0 0 10px;
+      border: 0;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #reporting-card[data-design="operations"]:has(#reporting-details.hidden) #battery-saving-status > div {
+      align-items: center;
+    }
+    #reporting-card[data-design="operations"]:has(#reporting-details.hidden) #reporting-priority-status p,
+    #reporting-card[data-design="operations"]:has(#reporting-details.hidden) #battery-saving-full-label { display: none; }
+    #reporting-card[data-design="operations"]:has(#reporting-details.hidden) #battery-saving-compact-label { display: inline; }
+    #reporting-card[data-design="operations"] #collapsed-battery-saving-icon { display: none; }
+
+    .telemetry-only { display: none; }
+    body:has(#reporting-card[data-design="telemetry"]) .telemetry-only { display: revert; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) {
+      background: #edf1f5;
+      color: #142839;
+    }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) > header {
+      background: #102539;
+      box-shadow: inset 0 -1px #294054;
+    }
+    #reporting-card[data-design="telemetry"] {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+    }
+    #reporting-card[data-design="telemetry"] :is(#reporting-header, #reporting-details, #location-reporting-availability-hint) { display: none; }
+    #reporting-card[data-design="telemetry"] #location-reporting-availability-value {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    #reporting-card[data-design="telemetry"] #location-reporting-availability-value::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 5px;
+      vertical-align: 1px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    #telemetry-upload[data-pending="true"] { background: #fffbeb; color: #78350f; }
+    #telemetry-battery-chip[data-saving="false"] { visibility: hidden; }
+    #telemetry-battery-chip summary::-webkit-details-marker { display: none; }
+    #telemetry-last-exact,
+    #telemetry-upload-hint { min-height: 2.5em; line-height: 1.25; }
+    #reporting-card[data-revised="true"] #telemetry-last-exact { white-space: pre-line; }
+    #telemetry-config #reporting-configuration {
+      margin: 0 0 12px;
+      border-radius: 0;
+      border-width: 0 0 1px;
+      background: transparent;
+      padding: 0 0 12px;
+    }
+    #telemetry-config #reporting-configuration > div:first-child { display: none; }
+    #telemetry-config #btn-sync-settings { background: #173b55; box-shadow: none; }
+    #telemetry-config #sync-settings-status {
+      display: block;
+      min-height: 2.5em;
+      line-height: 1.25;
+    }
+    #view-settings:has(#reporting-card[data-design="telemetry"]:not(.hidden)) #registration-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 10px;
+      padding: 8px 12px;
+    }
+    #view-settings:has(#reporting-card[data-design="telemetry"]:not(.hidden)) #registration-card > div:first-child { margin: 0; padding: 0; border: 0; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]:not(.hidden)) #registration-card h2 { display: none; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #registered-state:not(.hidden) { flex: 1; min-width: 0; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #registered-state > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0 5px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+    }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #registered-state > div > div:first-child { margin: 0; color: #475569; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #device-id-display { font-size: 11px; letter-spacing: 0; overflow-wrap: anywhere; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #btn-toggle-device-id { width: 44px; height: 44px; flex-shrink: 0; box-shadow: none; border: 0; color: #31546c; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]:not([data-revised="true"])) #how-it-works-card { display: none; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #btn-register-device { background: #173b55; box-shadow: none; }
+    #view-settings:has(#reporting-card[data-revised="true"]) > header,
+    #view-settings:has(#reporting-card[data-revised="true"]) #btn-register-device,
+    #reporting-card[data-revised="true"] #btn-sync-settings { background: #2a5d71; }
+    #telemetry-code-help #how-it-works-card {
+      margin-top: 8px;
+      padding: 10px;
+      box-shadow: none;
+    }
+    #telemetry-code-help #how-it-works-card > h2 { display: none; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #telemetry-code-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    #telemetry-code-slots span { display: grid; min-height: 44px; place-items: center; border: 1px solid #b8c9d8; border-radius: 8px; background: #f3f7fa; }
+    #telemetry-code-slots span:nth-child(4) { margin-left: 4px; }
+    #telemetry-code-entry:focus-within #telemetry-code-slots span[data-next] { outline: 2px solid #27668a; outline-offset: -2px; }
+    #view-settings:has(#reporting-card[data-design="telemetry"]) #security-code {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      opacity: 0;
+    }
+    #registration-consent-flow { display: contents; }
+    body:has(#reporting-card[data-design="telemetry"]) #registration-consent-flow:has(> div:not(.hidden)) {
+      display: block;
+      position: absolute;
+      z-index: 50;
+      inset: 0;
+      background: #020617d9;
+      backdrop-filter: blur(4px);
+    }
+    body:has(#reporting-card[data-design="telemetry"]) :is(#modal-terms-conditions, #modal-consent) {
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0;
+      background: transparent;
+      backdrop-filter: none;
+    }
+    body:has(#reporting-card[data-design="telemetry"]) :is(#modal-terms-conditions, #modal-consent) > div {
+      height: 82%;
+      max-width: none;
+      border-radius: 20px 20px 0 0;
+    }
+    body:has(#reporting-card[data-design="telemetry"]) :is(#modal-terms-conditions, #modal-consent) [data-consent-body] { flex: 1; }
+    body:has(#reporting-card[data-revised="true"]) :is(#modal-terms-conditions, #modal-consent) {
+      justify-content: center;
+      padding: 16px;
+    }
+    body:has(#reporting-card[data-revised="true"]) :is(#modal-terms-conditions, #modal-consent) > div {
+      max-width: 384px;
+      border-radius: 20px;
+    }
     
     body {
       font-family: 'Inter', sans-serif;
@@ -426,7 +693,7 @@
         </div>
       </header>
 
-      <div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 pb-24">
+      <div id="tmex-settings-content" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 pb-24">
         <div id="registration-card" class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
           <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-3">
             <h2 class="text-sm font-bold text-slate-800">Device Registration</h2>
@@ -438,7 +705,10 @@
             <div id="registration-form" class="space-y-3">
               <div>
                 <label for="security-code" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">Security Code</label>
-                <input type="text" id="security-code" aria-describedby="security-error" autocomplete="off" maxlength="6" placeholder="Enter 6-char code" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#2a5d71]" />
+                <div id="telemetry-code-entry" class="relative">
+                  <div id="telemetry-code-slots" class="telemetry-only font-mono text-lg font-semibold tabular-nums" aria-hidden="true"><span>_</span><span>_</span><span>_</span><span>_</span><span>_</span><span>_</span></div>
+                  <input type="text" id="security-code" oninput="updateTelemetryCode(this)" aria-describedby="security-error" autocomplete="off" maxlength="6" placeholder="Enter 6-char code" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#2a5d71]" />
+                </div>
                 <p id="security-error" role="alert" class="text-[10px] text-red-500 hidden mt-1">Enter exactly six letters or numbers.</p>
               </div>
               <p class="text-[10px] text-slate-500">Prototype code: DEMO26</p>
@@ -446,6 +716,10 @@
                 <i class="fa-solid fa-mobile-screen-button"></i>
                 <span>Register Device</span>
               </button>
+              <details id="telemetry-code-help" class="telemetry-only text-sm text-slate-600">
+                <summary class="cursor-pointer font-semibold text-[#2a5d71]">Need a security code?</summary>
+                <p id="telemetry-code-help-brief" class="mt-1">Ask your fleet dispatcher.</p>
+              </details>
             </div>
           </div>
 
@@ -490,7 +764,7 @@
         </section>
 
         <div id="reporting-card" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 transition-all duration-300">
-          <div class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-b border-slate-100">
+          <div id="reporting-header" class="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 border-b border-slate-100">
             <h2 class="flex min-w-0 items-center gap-1.5 py-2 text-sm font-bold text-slate-800">
               <span class="min-w-0 leading-tight">Location Reporting</span>
               <span id="location-reporting-availability-value" class="shrink-0 rounded-full bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700" role="status">Active</span>
@@ -502,10 +776,56 @@
               <span>Show details</span> <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
             </button>
           </div>
+          <div id="reporting-driver-status" class="mb-3 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+            <span class="font-medium">Location Updates</span>
+          </div>
           <p id="location-reporting-availability-hint" class="hidden mb-3 text-xs text-slate-500">Check location settings.</p>
+          <div id="last-location-summary" class="mb-3 rounded-lg bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+            <span class="font-medium"><i class="fa-solid fa-clock mr-1.5 text-[#2a5d71]" aria-hidden="true"></i>Last location sent</span>
+            <span id="last-location-summary-value" class="font-semibold tabular-nums">No location sent yet</span>
+          </div>
+          <div id="reporting-priority-status"></div>
+          <section class="telemetry-only rounded-xl border border-slate-300 bg-white p-3.5" aria-label="Reporting telemetry">
+            <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <h2 class="text-sm font-bold leading-tight">Location Updates</h2>
+              <div id="telemetry-availability" class="flex items-center gap-1.5">
+                <details id="telemetry-battery-chip" class="relative shrink-0" data-saving="false">
+                  <summary class="flex cursor-pointer list-none items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800">
+                    <i class="fa-solid fa-battery-quarter" aria-hidden="true"></i>
+                    <span id="telemetry-battery-duration">30m</span>
+                    <span class="sr-only">Battery Saving details</span>
+                  </summary>
+                  <p id="telemetry-battery-help" class="absolute right-0 top-full z-20 mt-1 w-48 rounded-lg border border-amber-200 bg-white p-2 text-xs leading-relaxed text-slate-700 shadow-md"></p>
+                </details>
+              </div>
+            </div>
+            <div id="telemetry-permissions" class="hidden mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-900">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold">Location access unavailable</span>
+                <button type="button" aria-expanded="false" aria-controls="telemetry-permissions-help" onclick="setTelemetryPermissionsHelp(this.getAttribute('aria-expanded') === 'false')" class="rounded-md bg-red-700 px-2.5 py-2 font-bold text-white hover:bg-red-800">Fix Permissions</button>
+              </div>
+              <p id="telemetry-permissions-help" class="hidden mt-2">Turn on device location and allow location access for Driver’s App in Android Settings.</p>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                <p class="text-xs font-medium text-slate-600">Last sent to TMSuite</p>
+                <p id="telemetry-last-relative" class="mt-1 text-base font-bold leading-tight tabular-nums">Not sent</p>
+                <p id="telemetry-last-exact" class="mt-1 text-xs text-slate-600">Waiting for report</p>
+              </div>
+              <div id="telemetry-upload" class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+                <p class="text-xs font-medium">Upload queue</p>
+                <p class="mt-1 text-lg font-bold leading-tight tabular-nums"><span id="telemetry-upload-count">0</span> Pending</p>
+                <p id="telemetry-upload-hint" class="mt-1 text-xs">Queue clear</p>
+              </div>
+            </div>
+          </section>
+          <section id="telemetry-config" class="telemetry-only mt-3 rounded-xl border border-slate-300 bg-white p-3.5" aria-label="TMSuite Web configuration">
+            <h2 class="mb-2 text-sm font-bold">TMSuite Web Configuration</h2>
+            <p class="mb-3 text-xs leading-relaxed text-slate-600">Fetches reporting rules from TMSuite Web. Does not send GPS location.</p>
+          </section>
           <div id="reporting-details" class="hidden">
             <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">Reporting settings are managed in TMSuite Web.</p>
-            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
+            <div id="reporting-configuration" class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
               <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Configuration</div>
               <div id="reporting-status" class="font-bold text-slate-700 text-sm flex items-center">
                 <i class="fa-solid fa-location-crosshairs text-indigo-500 mr-2"></i>
@@ -534,18 +854,21 @@
               <div class="flex items-start gap-2">
                 <i class="fa-solid fa-battery-quarter w-4 shrink-0 pt-0.5 text-center text-amber-700" aria-hidden="true"></i>
                 <div class="space-y-1">
-                  <p class="font-bold">Battery Saving Enabled</p>
+                  <p class="font-bold"><span id="battery-saving-full-label">Battery Saving Enabled</span></p>
+                  <span id="battery-saving-compact-label">Battery Saving</span>
                   <p id="battery-saving-threshold"></p>
                   <p id="battery-saving-interval"></p>
                 </div>
               </div>
             </div>
           </div>
-          <button onclick="syncSettings()" id="btn-sync-settings" class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#2a5d71] hover:bg-[#41869e] text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center space-x-2 text-sm">
-            <i class="fa-solid fa-rotate"></i>
-            <span>Sync Settings</span>
-          </button>
-          <p id="sync-settings-status" class="mt-2 text-sm font-medium empty:hidden" role="status"></p>
+          <div id="reporting-sync-actions">
+            <button onclick="syncSettings()" id="btn-sync-settings" class="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#2a5d71] hover:bg-[#41869e] text-white font-bold py-3 rounded-lg shadow transition flex items-center justify-center space-x-2 text-sm">
+              <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+              <span>Sync Settings</span>
+            </button>
+            <p id="sync-settings-status" class="mt-2 text-sm font-medium empty:hidden" role="status"></p>
+          </div>
         </div>
       </div>
     </div>
@@ -1017,11 +1340,13 @@
       </div>
     </div>
 
+    <div id="registration-consent-flow">
     <!-- MODAL: TERMS & CONDITIONS -->
     <div id="modal-terms-conditions" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-left">
       <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90%]">
         <div class="p-4 border-b border-slate-100 bg-slate-50 shrink-0">
           <h2 class="text-lg font-black text-slate-800 text-center">Terms & Conditions</h2>
+          <p class="telemetry-only mt-1 text-center text-xs font-semibold text-[#31546c]">Step 1 of 2</p>
         </div>
         <div data-consent-body tabindex="0" aria-label="Terms and conditions" onscroll="updateConsentScrollGate(this)" class="min-h-0 p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm text-slate-600">
           <p class="leading-relaxed">Please review and accept before continuing.</p>
@@ -1063,6 +1388,7 @@
       <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90%]">
         <div class="p-4 border-b border-slate-100 bg-slate-50 shrink-0">
           <h2 class="text-lg font-black text-slate-800 text-center">Location & Data Collection</h2>
+          <p class="telemetry-only mt-1 text-center text-xs font-semibold text-[#31546c]">Step 2 of 2</p>
         </div>
         <div data-consent-body tabindex="0" aria-label="Location and data collection information" onscroll="updateConsentScrollGate(this)" class="min-h-0 p-5 overflow-y-auto custom-scrollbar space-y-4 text-sm text-slate-600">
           <p class="leading-relaxed">Please review how TMEx uses your location before continuing.</p>
@@ -1095,6 +1421,7 @@
       </div>
     </div>
 
+    </div>
     <!-- MODAL: REGISTRATION SUCCESS -->
     <div id="modal-registration-success" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
       <div class="w-full max-w-xs bg-white rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col items-center space-y-4">
@@ -1167,7 +1494,19 @@
       </button>
     </div>
 
-    <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:12px;">
+    <div class="border-b border-slate-200 bg-slate-50 px-5 py-3">
+      <label for="uis-tmex-design" class="mb-1.5 block text-xs font-semibold text-slate-700">TMEx Settings Design Options</label>
+      <select id="uis-tmex-design" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800" onchange="onTmexDesignChange()">
+        <option value="">Browse RTMs</option>
+        <option value="current">Classic design</option>
+        <option value="driver">Driver-first</option>
+        <option value="status">Status-first</option>
+        <option value="operations">Operations-first</option>
+        <option value="telemetry">Unified Telemetry</option>
+        <option value="telemetry-revised">Unified Telemetry (Default)</option>
+      </select>
+    </div>
+    <div id="uis-rtm-controls" class="space-y-3 border-b border-slate-200 bg-slate-50 px-5 py-4">
       <div>
         <label style="display:block;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Select RTM</label>
         <select id="uis-rtm-select" onchange="onUISRtmChange()" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:#1e293b;outline:none;cursor:pointer;">
@@ -1178,15 +1517,15 @@
           <option value="RTM-096">RTM-096 (Terms and Conditions)</option>
           <option value="RTM-097">RTM-097 (Location and Data Collection)</option>
           <option value="RTM-098">RTM-098 (Registration Success)</option>
-          <option value="RTM-099">RTM-099 (Device Status)</option>
-          <option value="RTM-100">RTM-100 (Device ID Visibility)</option>
-          <option value="RTM-101">RTM-101 (Location Reporting)</option>
-          <option value="RTM-102">RTM-102 (Location Updates)</option>
-          <option value="RTM-103">RTM-103 (Sync Settings)</option>
-          <option value="RTM-104">RTM-104 (Sync Settings Availability)</option>
-          <option value="RTM-105">RTM-105 (Battery Saving)</option>
-          <option value="RTM-106">RTM-106 (Last Location Sent)</option>
-          <option value="RTM-107">RTM-107 (Pending Locations)</option>
+          <option value="RTM-099">RTM-099 (Location Reporting)</option>
+          <option value="RTM-100">RTM-100 (Location Updates)</option>
+          <option value="RTM-101">RTM-101 (Battery Saving)</option>
+          <option value="RTM-102">RTM-102 (Last Location Sent)</option>
+          <option value="RTM-103">RTM-103 (Pending Locations)</option>
+          <option value="RTM-104">RTM-104 (Sync Settings)</option>
+          <option value="RTM-105">RTM-105 (Sync Settings Availability)</option>
+          <option value="RTM-106">RTM-106 (Device Status)</option>
+          <option value="RTM-107">RTM-107 (Device ID Visibility)</option>
           <option value="RTM-108">RTM-108 (Location Updates Drawer Notification)</option>
           <option value="RTM-109">RTM-109 (Battery Saving Notification)</option>
           <option value="RTM-110">RTM-110 (Drop-Off Completion Notifications)</option>
@@ -3170,6 +3509,7 @@
         if (!(settingsPreview ?? state.isDeviceRegistered) || state.demoReportingIssue === 'registration-removed') {
           const code = document.getElementById('security-code');
           code.value = '';
+          updateTelemetryCode(code);
           code.removeAttribute('aria-invalid');
           document.getElementById('security-error').classList.add('hidden');
         }
@@ -3331,6 +3671,22 @@
     const DEMO_LOW_BATTERY_INTERVAL = 30;
     let isDeviceIdVisible = false;
     let registrationPending = false;
+    let settingsLastSyncedAt = null;
+
+    function updateTelemetryCode(input) {
+      if (document.getElementById('reporting-card').dataset.design !== 'telemetry') return;
+      input.value = input.value.replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+      document.querySelectorAll('#telemetry-code-slots span').forEach((slot, index) => {
+        slot.textContent = input.value[index] || '_';
+        slot.toggleAttribute('data-next', index === input.value.length);
+      });
+      if (input.value.length === 6) {
+        registerDevice();
+      } else {
+        input.removeAttribute('aria-invalid');
+        document.getElementById('security-error').classList.add('hidden');
+      }
+    }
 
     function registerDevice() {
       const input = document.getElementById('security-code').value;
@@ -3403,6 +3759,8 @@
       const preview = registrationPending ? undefined : true;
       registrationPending = false;
       navigateTo('settings', preview);
+      const design = document.getElementById('uis-tmex-design').value;
+      if (isTelemetryDesign(design)) renderTmexDesignPreview(design);
     }
 
     function renderSettings(registered = state.isDeviceRegistered) {
@@ -3436,20 +3794,47 @@
       document.getElementById('device-id-icon').className = isDeviceIdVisible ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
     }
 
+    function formatTelemetryAge(minutes, revised) {
+      if (minutes === 0) return 'Just now';
+      if (revised && minutes >= 1440) return Math.floor(minutes / 1440) + 'd ago';
+      if (revised && minutes >= 60) return Math.floor(minutes / 60) + 'h ago';
+      return minutes + 'm ago';
+    }
+
     function renderLastSync() {
+      const preset = document.getElementById('uis-last-location-age');
+      const preview = !document.getElementById('uis-panel').hidden ? preset?.dataset.timestamp : undefined;
+      const lastSyncAt = preview !== undefined ? (preview === 'none' ? null : Number(preview)) : state.lastSyncAt;
       const value = document.getElementById('last-sync-value');
       const elapsed = document.getElementById('last-sync-elapsed');
-      if (state.lastSyncAt === null) {
+      const summary = document.getElementById('last-location-summary-value');
+      const telemetryRelative = document.getElementById('telemetry-last-relative');
+      const telemetryExact = document.getElementById('telemetry-last-exact');
+      if (lastSyncAt === null) {
         value.textContent = 'No location sent yet';
         elapsed.textContent = '';
+        summary.textContent = value.textContent;
+        telemetryRelative.textContent = 'Not sent';
+        telemetryExact.textContent = 'Waiting for report';
         return;
       }
-      const date = new Date(state.lastSyncAt);
+      const date = new Date(lastSyncAt);
       const time = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
       const day = date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
       value.textContent = time + ', ' + day;
-      const minutes = Math.max(0, Math.floor((Date.now() - state.lastSyncAt) / 60000));
+      const minutes = Math.max(0, Math.floor((Date.now() - lastSyncAt) / 60000));
       elapsed.textContent = minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
+      summary.textContent = minutes === 0 ? 'Just now' : minutes + ' min ago';
+      telemetryRelative.textContent = formatTelemetryAge(minutes, document.getElementById('reporting-card').dataset.revised === 'true');
+      telemetryExact.textContent = document.getElementById('reporting-card').dataset.revised === 'true'
+        ? time + '\n' + day
+        : time + ', ' + date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function previewLastLocationAge(select) {
+      if (select.value === '') delete select.dataset.timestamp;
+      else select.dataset.timestamp = select.value === 'none' ? 'none' : String(Date.now() - Number(select.value) * 60000);
+      renderLastSync();
     }
 
     function isBatterySaving() {
@@ -3464,8 +3849,10 @@
       isUisBatteryDrawerPreview = false;
       const wasSaving = isBatterySaving();
       state.batteryLevel = Number(level);
-      state.isCharging = document.getElementById('demo-charging').checked;
-      document.getElementById('demo-battery-value').textContent = state.batteryLevel + '%';
+      const charging = document.getElementById('demo-charging');
+      if (charging) state.isCharging = charging.checked;
+      const batteryValue = document.getElementById('demo-battery-value');
+      if (batteryValue) batteryValue.textContent = state.batteryLevel + '%';
       renderReportingSettings();
       if (!wasSaving && isBatterySaving()) showBatterySavingToast();
     }
@@ -3489,6 +3876,11 @@
       document.getElementById('collapsed-battery-saving-icon').classList.toggle('hidden', expanded || !isBatterySaving());
     }
 
+    function setTelemetryPermissionsHelp(open) {
+      document.querySelector('#telemetry-permissions button').setAttribute('aria-expanded', String(open));
+      document.getElementById('telemetry-permissions-help').classList.toggle('hidden', !open);
+    }
+
     function renderReportingSettings() {
       const locationAvailable = state.demoReportingIssue !== 'permission-off';
       const availability = document.getElementById('location-reporting-availability-value');
@@ -3498,7 +3890,13 @@
       availability.classList.toggle('bg-emerald-50', locationAvailable);
       availability.classList.toggle('bg-amber-50', !locationAvailable);
       document.getElementById('location-reporting-availability-hint').classList.toggle('hidden', locationAvailable);
+      const permissions = document.getElementById('telemetry-permissions');
+      permissions.classList.toggle('hidden', locationAvailable);
+      if (locationAvailable) setTelemetryPermissionsHelp(false);
       const saving = isBatterySaving();
+      const batteryChip = document.getElementById('telemetry-battery-chip');
+      batteryChip.dataset.saving = String(saving);
+      if (!saving) batteryChip.open = false;
       renderCollapsedBatterySavingIcon(document.getElementById('btn-reporting-details').getAttribute('aria-expanded') === 'true');
       renderBatterySavingDrawer();
       document.querySelector('#reporting-status span').textContent = REPORTING_MODE_EXAMPLES[state.reportingMode];
@@ -3507,10 +3905,17 @@
       if (saving) {
         document.getElementById('battery-saving-threshold').textContent = 'Low battery threshold: ' + DEMO_LOW_BATTERY_THRESHOLD + '%';
         document.getElementById('battery-saving-interval').textContent = 'Reporting every ' + DEMO_LOW_BATTERY_INTERVAL + ' min';
+        document.getElementById('telemetry-battery-duration').textContent = DEMO_LOW_BATTERY_INTERVAL + 'm';
+        document.getElementById('telemetry-battery-help').textContent = 'Battery Saving is active at ' + DEMO_LOW_BATTERY_THRESHOLD + '% or below. Reporting every ' + DEMO_LOW_BATTERY_INTERVAL + ' min.';
       }
       const pending = document.getElementById('pending-locations');
       pending.classList.toggle('hidden', state.pendingLocationReports.length === 0);
       document.getElementById('pending-location-count').textContent = state.pendingLocationReports.length;
+      const pendingCount = state.pendingLocationReports.length;
+      document.getElementById('telemetry-upload').dataset.pending = String(pendingCount > 0);
+      document.getElementById('telemetry-upload-count').textContent = pendingCount;
+      document.getElementById('telemetry-upload-hint').textContent = pendingCount === 0 ? 'Queue clear' :
+        state.demoLocationConnection === 'offline' ? 'Waiting for connection' : 'Waiting to upload';
       const button = document.getElementById('btn-sync-settings');
       button.disabled = state.isSyncingSettings;
       button.querySelector('span').textContent = state.isSyncingSettings ? 'Syncing...' : 'Sync Settings';
@@ -3568,6 +3973,7 @@
       state.demoReportingIssue = issue;
       if (issue === 'registration-removed') {
         state.isDeviceRegistered = false;
+        settingsLastSyncedAt = null;
         document.getElementById('sync-settings-status').textContent = '';
         navigateTo('settings');
         return;
@@ -3582,6 +3988,7 @@
       if (state.demoReportingIssue === 'registration-removed' || state.isSyncingSettings) return;
       const webMode = state.demoWebReportingMode;
       const status = document.getElementById('sync-settings-status');
+      settingsLastSyncedAt = null;
       status.textContent = '';
       state.isSyncingSettings = true;
       renderReportingSettings();
@@ -3593,7 +4000,8 @@
           status.textContent = '';
         } else if (online) {
           state.reportingMode = webMode;
-          status.textContent = 'Settings synced.';
+          settingsLastSyncedAt = Date.now();
+          renderSettingsSyncSuccess();
         } else {
           status.textContent = 'Settings could not be refreshed. Reconnect and try again.';
         }
@@ -3602,8 +4010,18 @@
       }, 500);
     }
 
+    function renderSettingsSyncSuccess() {
+      if (settingsLastSyncedAt === null) return;
+      const status = document.getElementById('sync-settings-status');
+      const { design, revised } = document.getElementById('reporting-card').dataset;
+      const minutes = Math.max(0, Math.floor((Date.now() - settingsLastSyncedAt) / 60000));
+      const message = design === 'telemetry' ? 'Synced ' + formatTelemetryAge(minutes, revised === 'true').toLowerCase() : 'Settings synced.';
+      if (status.textContent !== message) status.textContent = message;
+    }
+
     setInterval(() => {
-      if (state.currentScreen === 'settings' && state.lastSyncAt !== null) renderLastSync();
+      if (state.currentScreen === 'settings') renderLastSync();
+      if (state.currentScreen === 'settings') renderSettingsSyncSuccess();
     }, 1000);
 
     function openSmsApp() {
@@ -4019,27 +4437,27 @@
     const RTM_TECHNICAL_SPECS = {
       "RTM-093": "Condition:\n- Clicking the Settings icon shall redirect the user to the Settings page based on the device registration status.",
       "RTM-094": "Condition:\n- When the driver opens TMEx from Settings, the app shall check whether the device is registered in TMSuite.\n- Unregistered device → Page title: \"TMEx Registration\".\n- Registered device → Page title: \"TMEx Settings\".",
-      "RTM-095": "Condition:\n- Security Code must accept exactly 6 alphanumeric characters.\n- If registration is successful, display the Terms and Conditions modal.\n- If registration fails, display an appropriate error message and allow the user to correct the code and retry.\n",
-      "RTM-096": "Condition:\n- Disable Agree until the user scrolls to the end. Enable Agree immediately if all content fits on screen.\n- Agree → Proceed to the Location & Data Collection modal.\n- Decline → Remain available at all times. Cancel registration and return to the Registration page.",
+      "RTM-095": "Condition:\n- Accept six alphanumeric characters. Convert letters to uppercase and validate as soon as the sixth character is entered.\n- A valid code opens Step 1 of 2. If the code is rejected, show an inline error and allow retry.\n- Need a security code? expands to show the three registration steps.",
+      "RTM-096": "Condition:\n- Disable Agree until the user scrolls to the end. Enable Agree immediately if all content fits on screen.\n- Agree → Proceed to Step 2 of 2, Location & Data Collection.\n- Decline → Remain available at all times. Cancel registration and return to the Registration page.",
       "RTM-097": "Condition:\n- Disable Accept until the user scrolls to the end. Enable Accept immediately if all content fits on screen.\n- Accept → Proceed with device registration.\n- Decline → Remain available at all times. Cancel registration and return to the Registration page.",
       "RTM-098": "Condition:\n- Clicking Okay shall redirect the user to the TMEx Settings page.",
-      "RTM-099": "Condition:\n- Status shall display Registered for a successfully registered device.\n- Display the registered device's IMEI.",
-      "RTM-100": "Condition:\n- Masked: Display only the last 4 characters of the Device ID.\n- Unmasked: Display the complete Device ID.\n- Masking shall be the default state.",
-      "RTM-101": "Condition:\n- Start with the card collapsed. Display Show details to expand and Hide details to collapse.\n- In both views, display the Active or Paused badge beside the Location Reporting title. Keep Sync Settings and sync feedback visible.\n- When collapsed and Battery Saving is active, show only the Battery Saving icon in the header.\n- When expanded, display the current reporting mode and values, Last Location Sent, Pending Locations when reports are queued, and Battery Saving when active.",
-      "RTM-102": "Condition:\n- If the app can capture location, display an Active badge.\n- If device location is off or the app lacks location permission, display a Paused badge and show “Check location settings.” below the header.\n- An internet outage alone shall not change the Location Updates status. Display queued uploads under Pending Locations (RTM-107).",
-      "RTM-103": "Condition:\n- Clicking Sync Settings shall retrieve/apply the latest configuration from TMSuite.\n- Supported modes:\n  • Time-Based\n  • Distance-Based\n  • Either Condition\n  • Both Conditions\n- While the request is in progress, display “Syncing…” on the button.\n- On success, apply the updated settings and show “Settings synced.” below the button.\n- Sync Settings shall not send or queue a location report or update Last Location Sent.\n- If offline, keep the current settings and show “Settings could not be refreshed. Reconnect and try again.” below the button.\n- Preserve the Location Reporting card’s expanded or collapsed state.",
-      "RTM-104": "Conditions:\n- Disable the button during a sync. Re-enable the button when the sync finishes.\n- Automatic reporting continues to follow RTM-105.\n- If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-103.",
-      "RTM-105": "Condition:\n- When the battery reaches the configured Low Battery Threshold, apply the Low Battery Tracking Interval configured in TMSuite.\n- Resume the standard reporting interval once the battery is above the threshold.",
-      "RTM-106": "Condition:\n- Update the timestamp after every successful location report.\n- Display “No location sent yet” before the first successful upload.\n- Format: HH:MM AM/PM, MMM DD, YYYY, with elapsed minutes below.\n- Example: 11:00 AM, Sep 2, 2026.",
-      "RTM-107": "Condition:\n- When reports are queued, show Pending Locations and show “Uploads resume when connected”.\n- Retry queued reports when connectivity returns and reduce the count as TMSuite accepts them.\n- Hide Pending Locations when the queue is empty.",
-      "RTM-108": "Condition:\n- Update the same drawer entry based on the Location Updates status in RTM-102.\n- If location updates are active, display “Location Updates Active”.\n- If location updates are paused, display “Location Updates Paused” and show “Check location settings.”\n- Tapping the notification shall open TMEx Settings.",
+      "RTM-099": "Condition:\n- Show Active or Paused beside Location Updates. Show Last Sent and Upload Queue side by side.\n- If Battery Saving is active, show its interval chip beside the location status.\n- Keep Sync Settings and its feedback in the TMSuite Web Configuration card.",
+      "RTM-100": "Condition:\n- If the app can capture location, display Active.\n- If device location is off or the app lacks location permission, display Paused and show Fix Permissions. The action shows directions to enable device location and allow app location access in Android Settings.\n- An internet outage alone shall not change the status. Display queued uploads under Upload Queue (RTM-103).",
+      "RTM-101": "Condition:\n- When the battery reaches the configured Low Battery Threshold, apply the Low Battery Tracking Interval configured in TMSuite.\n- Resume the standard reporting interval once the battery is above the threshold.\n- While Battery Saving is active, display the reporting interval in a header chip. Tapping the chip shows the threshold and interval.",
+      "RTM-102": "Condition:\n- Update Last Sent after TMSuite accepts a location report.\n- Before the first upload, show “Not sent” and “Waiting for report”.\n- Show “Just now” under one minute, whole minutes through 59 minutes, whole hours from 60 minutes, and whole days from 24 hours.\n- Display the exact local time and date below the relative time, including the year.",
+      "RTM-103": "Condition:\n- Display 0 Pending and “Queue clear” when the queue is empty.\n- When reports are queued and the device is offline, display the count and “Waiting for connection”.\n- Retry queued reports when connectivity returns and reduce the count as TMSuite accepts them.",
+      "RTM-104": "Condition:\n- Clicking Sync Settings shall retrieve/apply the latest configuration from TMSuite.\n- Supported modes:\n  • Time-Based\n  • Distance-Based\n  • Either Condition\n  • Both Conditions\n- While the request is in progress, display “Syncing…” on the button.\n- On success, apply the updated settings and show the time since the successful sync below the button. Show “Just now” under one minute, whole minutes through 59 minutes, whole hours from 60 minutes, and whole days from 24 hours.\n- Sync Settings shall not send or queue a location report or update Last Location Sent.\n- If offline, keep the current settings and show “Settings could not be refreshed. Reconnect and try again.” below the button.",
+      "RTM-105": "Conditions:\n- Disable the button during a sync. Re-enable the button when the sync finishes.\n- Automatic reporting continues to follow RTM-101.\n- If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-104.",
+      "RTM-106": "Condition:\n- Status shall display Registered for a successfully registered device.\n- Display the registered device's IMEI.",
+      "RTM-107": "Condition:\n- Masked: Display only the last 4 characters of the Device ID.\n- Unmasked: Display the complete Device ID.\n- Masking shall be the default state.",
+      "RTM-108": "Condition:\n- Update the same drawer entry based on the Location Updates status in RTM-100.\n- If location updates are active, display “Location Updates Active”.\n- If location updates are paused, display “Location Updates Paused” and show “Check location settings.”\n- Tapping the notification shall open TMEx Settings.",
       "RTM-109": "- At or below the configured Low Battery Threshold, show one drawer entry and keep it visible while Battery Saving is active, including while charging.\n- Remove only the Battery Saving entry when the battery rises above the threshold.",
       "RTM-110": "- When the driver successfully submits the required ePOD for a specific drop-off in a multiple-drop-off trip and other drop-offs remain incomplete, the system shall generate a Drop-Off Completed notification.\n- The system shall mark only the corresponding drop-off as Completed while the trip remains Ongoing.\n- Upon successful completion of the last remaining drop-off, the system shall generate a Trip Completed notification instead. Refer to RTM-078-09.\n- If the ePOD submission fails, validation is unsuccessful, or submission is not completed, the system shall not generate a Drop-Off Completed notification.\n\nBackend:\n- Create the alert notification",
       "RTM-111": "Condition:\n- Check the device’s sound and vibration settings when the app opens or returns to the foreground.\n- If both are off, show “Sound and vibration are off” with “Turn on sound or vibration to notice alerts.”\n- Open settings → Open the device sound and vibration settings.\n- Not now → Dismiss the reminder.\n- Show the reminder once per app session while both remain off. Reset it when either is turned on."
     };
 
     const RTM_MAPPING = {
-      "RTM-107": { "TMEx Settings": ["Pending Locations"] },
+      "RTM-103": { "TMEx Settings": ["Pending Locations"] },
       "RTM-108": { "Android Launcher": ["Location Updates Drawer Notification"] },
       "RTM-109": { "Android Launcher": ["Battery Saving Drawer Notification"], "TMEx Settings": ["Battery Saving Notification"] },
       "RTM-075-01": { "Menu": ["Trip Navigation Link"] },
@@ -4050,14 +4468,14 @@
       "RTM-096": { "TMEx Registration": ["Terms & Conditions Modal"] },
       "RTM-097": { "TMEx Registration": ["Location Consent Modal"] },
       "RTM-098": { "TMEx Registration": ["Registration Success Modal"] },
-      "RTM-099": { "TMEx Settings": ["Registered Device Card"] },
-      "RTM-100": { "TMEx Settings": ["Device ID Visibility Toggle"] },
-      "RTM-101": { "TMEx Settings": ["Location Reporting Status"] },
-      "RTM-102": { "TMEx Settings": ["Location Updates"] },
-      "RTM-103": { "TMEx Settings": ["Sync Settings Button", "Location Reporting Status"] },
-      "RTM-104": { "TMEx Settings": ["Sync Settings Availability"] },
-      "RTM-105": { "TMEx Settings": ["Battery Saving Status"] },
-      "RTM-106": { "TMEx Settings": ["Last Location Sent", "Pending Locations"] },
+      "RTM-106": { "TMEx Settings": ["Registered Device Card"] },
+      "RTM-107": { "TMEx Settings": ["Device ID Visibility Toggle"] },
+      "RTM-099": { "TMEx Settings": ["Location Reporting Status"] },
+      "RTM-100": { "TMEx Settings": ["Location Updates"] },
+      "RTM-104": { "TMEx Settings": ["Sync Settings Button", "Location Reporting Status"] },
+      "RTM-105": { "TMEx Settings": ["Sync Settings Availability"] },
+      "RTM-101": { "TMEx Settings": ["Battery Saving Status"] },
+      "RTM-102": { "TMEx Settings": ["Last Location Sent", "Pending Locations"] },
       "RTM-111": { "Any app screen": ["Sound and Vibration Reminder"] },
       "RTM-110": {
         "Notification": ["Notification Card: Drop-Off Completed", "Notification Card: Trip Completed", "App Toast Notification Banner"],
@@ -4330,8 +4748,8 @@
           },
           "Device Registration Card": {
             "type": "Form",
-            "description": "Accept a security code to begin device registration. How It Works keeps the setup instructions visible below the form.",
-            "interaction": "Enter a code and tap Register Device.",
+            "description": "Accept a security code to begin device registration. Need a security code? expands the three setup steps.",
+            "interaction": "Enter or paste six characters. The code is uppercased and validated automatically.",
             "sysResponse": "Check format before validating the code with TMSuite. A valid code opens Terms & Conditions. Invalid format or a rejected code displays an inline error and allows retry. Code validation starts the consent flow.",
             "rules": "Require exactly six ASCII letters or digits. Prototype accepts DEMO26. Production validates against TMSuite.",
             "qaNotes": "Try a five-character code, punctuation, an unknown six-character code, and DEMO26. Verify the first three fail and the last one opens Terms & Conditions.",
@@ -4340,7 +4758,7 @@
           },
           "Terms & Conditions Modal": {
             "type": "Modal",
-            "description": "Show scrollable Terms & Conditions with Agree and Decline.",
+            "description": "Show Terms & Conditions as Step 1 of 2 in a centered dialog with Agree and Decline.",
             "interaction": "Scroll to the end to enable Agree. Decline is available throughout.",
             "sysResponse": "Agree opens Location & Data Collection. Decline cancels the attempt and returns to Registration.",
             "rules": "Open after successful code validation. Start at the top and unlock Agree at the end, or immediately if all text fits. Once unlocked, Agree stays enabled until the modal is reopened.",
@@ -4350,7 +4768,7 @@
           },
           "Location Consent Modal": {
             "type": "Modal",
-            "description": "Show scrollable Location & Data Collection information with Accept and Decline.",
+            "description": "Show Location & Data Collection as Step 2 of 2 in a centered dialog with Accept and Decline.",
             "interaction": "Scroll to the end to enable Accept. Decline is available throughout.",
             "sysResponse": "Accept completes registration and shows confirmation on success. Decline cancels the attempt and returns to Registration.",
             "rules": "Open after Agree in RTM-096. Start at the top and evaluate this dialog independently. Unlock Accept at the end, or immediately if all text fits. Reopening resets the gate.",
@@ -4371,8 +4789,8 @@
           "How It Works": {
             "type": "Help card",
             "description": "Explain where to get the security code and what registration enables.",
-            "rules": "Keep all three steps visible on the registration page.",
-            "qaNotes": "Open TMEx Registration and verify the three steps are visible immediately and while entering the code.",
+            "rules": "Keep the three steps under Need a security code?",
+            "qaNotes": "Open TMEx Registration and select Need a security code?, and verify the three steps are shown in order.",
             design: {"spacing":"16px card padding; 16px between steps; 32px step markers","rounded":"12px card; circular step markers","typography":"16px bold card and step headings; 14px helper text with relaxed line spacing"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"Heading","value":"#1e293b"},{"label":"Helper text","value":"#64748b"},{"label":"Marker","value":"#f1f5f9"}]
           }
@@ -4396,7 +4814,7 @@
             "description": "Display Registered and the registered device’s Device ID / IMEI.",
             "interaction": "Read device status and ID.",
             "sysResponse": "Use the Device ID returned for the registered device. The prototype uses a sample alphanumeric Device ID.",
-            "rules": "Show the registered state after successful registration. Apply RTM-100 masking by default.",
+            "rules": "Show the registered state after successful registration. Apply RTM-107 masking by default.",
             "qaNotes": "Open TMEx Settings and verify the Registered badge and the matching masked Device ID. Open TMEx Registration for an unregistered device and verify both are hidden.",
             design: {"spacing":"16px card padding; 12px ID inset padding; badge padding 2px vertically and 8px horizontally","rounded":"12px card; 8px ID inset; pill badge","typography":"14px bold heading; 9px uppercase bold badge; 10px uppercase ID label; 14px bold monospace ID"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"ID inset","value":"#f8fafc"},{"label":"ID","value":"#334155"},{"label":"Badge","value":"#d1fae5"},{"label":"Badge text","value":"#047857"}]
@@ -4412,12 +4830,12 @@
             colors: [{"label":"Button","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"Icon","value":"#94a3b8"},{"label":"Hover icon","value":"#2a5d71"}]
           },
           "Location Reporting Status": {
-            "type": "Collapsible configuration card",
-            "description": "Display the current reporting mode and configured values as read-only.",
-            "interaction": "Tap Show details to expand and Hide details to collapse. The chevron follows the current state. Tap Sync Settings in either state.",
-            "sysResponse": "Start collapsed. Show the Active or Paused badge beside the Location Reporting title in both views, with the paused hint below the header. Show the Battery Saving icon when collapsed and Battery Saving is active. Expanded shows Current Configuration, Last Location Sent, Pending Locations when present, and Battery Saving when active. Keep Sync Settings and its inline feedback visible in both views.",
+            "type": "Telemetry and configuration cards",
+            "description": "Show Location Updates, Last Sent, and Upload Queue together. Display the current configuration separately.",
+            "interaction": "Tap Sync Settings in the TMSuite Web Configuration card.",
+            "sysResponse": "Keep location status, Last Sent and Upload Queue visible. If Battery Saving is active, show its interval chip in the header. Keep Sync Settings and its feedback in the configuration card.",
             "rules": "Configure reporting only in TMSuite Web. Display the time interval, distance threshold, or both values joined by or / and for Either Condition / Both Conditions.",
-            "qaNotes": "Open TMEx Settings and verify Show details is visible and reporting details are collapsed. Sync a different mode using RTM-103 and verify Settings synced appears below the button while the card stays collapsed. Select Show details to check the applied values and Hide details to return to the compact view.",
+            "qaNotes": "Verify the telemetry is visible on entry. Sync a different reporting mode and verify only the configuration and sync feedback change.",
             design: {"spacing":"16px outer card padding; 12px inset padding; 8px between icon and value","rounded":"12px outer card; 8px inset","typography":"14px bold section heading and configuration value; 10px uppercase bold label"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Inset","value":"#f8fafc"},{"label":"Border","value":"#e2e8f0"},{"label":"Value","value":"#334155"},{"label":"Label","value":"#94a3b8"},{"label":"Icon","value":"#6366f1"}]
           },
@@ -4425,8 +4843,8 @@
             "type": "Action button",
             "description": "Fetch and apply the latest reporting configuration from TMSuite Web.",
             "interaction": "Tap Sync Settings.",
-            "sysResponse": "Show Syncing while the request runs. On success, apply the fetched configuration and show Settings synced below the button in either view. If offline, retain the current configuration and show the reconnect message in the same place. Preserve the current expanded or collapsed state.",
-            "rules": "Support Time-Based, Distance-Based, Either Condition, and Both Conditions. Use RTM-104 for availability. Prevent concurrent syncs. The action does not send or queue a location report or update Last Location Sent.",
+            "sysResponse": "Show Syncing while the request runs. On success, apply the fetched configuration and show the elapsed time below the button. If offline, retain the current configuration and show the reconnect message in the same place.",
+            "rules": "Support Time-Based, Distance-Based, Either Condition, and Both Conditions. Use RTM-105 for availability. Prevent concurrent syncs. The action does not send or queue a location report or update Last Location Sent.",
             "qaNotes": "With Simulated connection set to Online, preview all four web modes. Verify each sync applies the selected configuration while preserving the pending count and Last Location Sent. Select Offline and try a different web configuration. Verify Sync Settings preserves the current settings and displays the retry message. Select Online and tap Sync Settings again to apply the new configuration.",
             design: {"spacing":"Full width; 12px vertical padding; 8px between icon and label","rounded":"8px with shadow","typography":"14px bold label; Syncing replaces Sync Settings during the request"},
             colors: [{"label":"Button","value":"#2a5d71"},{"label":"Hover","value":"#41869e"},{"label":"Label","value":"#ffffff"}]
@@ -4436,7 +4854,7 @@
             "description": "Enable Sync Settings regardless of battery level or charging status.",
             "interaction": "Tap Sync Settings.",
             "sysResponse": "Disable the button during a sync. Re-enable the button when the sync finishes.",
-            "rules": "Automatic reporting continues to follow RTM-105. If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-103.",
+            "rules": "Automatic reporting continues to follow RTM-101. If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-104.",
             "qaNotes": "Verify Sync Settings is available at 21%, 20%, and 19%, with Charging on and off. At or below 20%, verify Battery Saving still displays the Low Battery Tracking Interval. Verify the button is disabled during a sync and re-enabled when it finishes.",
             design: {"spacing":"Full width; 12px vertical padding; 8px between icon and label","rounded":"8px with shadow","typography":"14px bold label; disabled action uses 50% opacity and a disabled cursor"},
             colors: [{"label":"Enabled button","value":"#2a5d71"},{"label":"Enabled hover","value":"#41869e"},{"label":"Label","value":"#ffffff"}]
@@ -4453,11 +4871,11 @@
           },
           "Battery Saving Status": {
             "type": "Configuration indicator",
-            "description": "Show three lines when active: Battery Saving Enabled, Low battery threshold: {threshold}%, and Reporting every {interval} min.",
+            "description": "Show a Battery Saving chip with the active interval. Tap it to see the threshold and interval.",
             "interaction": "Change battery level in the UIS battery simulation.",
             "sysResponse": "Apply the configured Low Battery Tracking Interval at or below the threshold. Restore standard reporting above the threshold.",
             "rules": "Production uses both values from TMSuite. Prototype uses 20% and 30 minutes. Apply the Low Battery Tracking Interval at or below the configured Low Battery Threshold regardless of charging status.",
-            "qaNotes": "At 19% and 20%, verify the heading, Low battery threshold: 20%, and Reporting every 30 min. Confirm the status stays visible while charging and clears at 21%.",
+            "qaNotes": "At 19% and 20%, verify the 30m chip and tap it to check the 20% threshold. Confirm the status stays visible while charging and clears at 21%.",
             design: {"spacing":"12px above the status; 16px battery icon column and 8px gap","rounded":"Plain row with no enclosing border","typography":"12px bold heading and 12px regular details, spaced 4px apart"},
             colors: [{"label":"Status","value":"#92400e"},{"label":"Battery icon","value":"#b45309"},{"label":"Card","value":"#ffffff"}]
           },
@@ -4469,25 +4887,25 @@
           },
           "Location Updates": {
             type: "Reporting status",
-            description: "Show an Active badge beside Location Reporting when the app can capture location. Show a Paused badge and “Check location settings.” below the header when device location is off or the app lacks location permission. The UIS combines these cases under Location unavailable.",
+            description: "Show Active when the app can capture location. Show Paused and Fix Permissions when device location is off or the app lacks permission. Fix Permissions shows Android settings guidance.",
             rules: "Reevaluate when location availability changes. Pause new captures when location is unavailable and resume when it returns. An internet outage alone leaves Location Updates Active if capture is available. Show captured reports waiting to upload under Pending Locations.",
-            qaNotes: "Switch between Location available and Location unavailable. Verify the status changes from Active to Paused and the hint appears only when paused. Change the simulated internet connection and verify Location Updates stays the same."
+            qaNotes: "Switch between Location available and Location unavailable. Verify the status changes from Active to Paused and Fix Permissions appears only when paused. Change the simulated internet connection and verify Location Updates stays the same."
           },
           "Pending Locations": {
             type: "Read-only count",
-            description: "Show the count of locally queued reports and “Uploads resume when connected” below Last Location Sent when the details are expanded. Treat a connection too weak to upload as offline.",
-            rules: "Queue each captured report once. Retry queued reports automatically when the internet connection recovers. Reduce the count only when TMSuite acknowledges a report. Retain failed retries and hide the line when the count reaches zero.",
-            qaNotes: "Select Offline and trigger a location report. Verify one report is pending and Last Location Sent is unchanged. Tap Sync Settings and verify the count stays at one. Select Online and verify the report uploads automatically, the line disappears, and Last Location Sent updates.",
-            design: { spacing: "Below Last Location Sent with 12px above and below the divider; 16px icon column and 8px gap", rounded: "Plain row inside the timestamp card", typography: "12px label and right-aligned semibold count with tabular digits" },
+            description: "Show Upload Queue beside Last Sent. Display Queue clear at zero and Waiting for connection when reports are queued offline.",
+            rules: "Queue each captured report once. Retry queued reports automatically when the internet connection recovers. Reduce the count only when TMSuite acknowledges a report. Retain failed retries and show 0 Pending when the queue clears.",
+            qaNotes: "Select Offline and trigger a location report. Verify one report is pending and Last Location Sent is unchanged. Tap Sync Settings and verify the count stays at one. Select Online and verify the report uploads automatically, the queue returns to zero, and Last Sent updates.",
+            design: { spacing: "8px gap between telemetry cells; 10px cell padding", rounded: "8px telemetry cell radius", typography: "12px label and 18px bold count with tabular digits" },
             colors: [{ label: "Text and location icon", value: "#475569" }, { label: "Divider", value: "#e2e8f0" }]
           },
           "Last Location Sent": {
             "type": "Read-only timestamp",
-            "description": "Show the local time of the last successful location upload and the elapsed minutes.",
+            "description": "Show the relative time and exact local time and date of the last accepted report.",
             "interaction": "Check this timestamp and Pending Locations when dispatch reports a stale vehicle location.",
-            "sysResponse": "Set the timestamp when a location upload succeeds. Start at 0 minutes elapsed and refresh the elapsed value as time passes.",
-            "rules": "Use the device’s local time and date followed by elapsed minutes. Retain the previous timestamp if a location upload fails.",
-            "qaNotes": "Verify No location sent yet before the first acknowledgement. Upload a report and verify the local timestamp and 0 minutes ago. Queue a report offline or sync settings and verify the time stays the same. Reconnect and verify it updates after TMSuite accepts the queued report.",
+            "sysResponse": "Set the timestamp when a location upload succeeds. Show Just now under a minute, then whole minutes, hours from 60 minutes, and days from 24 hours.",
+            "rules": "Show the device’s local time and full date below the elapsed time. Retain the previous timestamp if a location upload fails.",
+            "qaNotes": "Verify Not sent before the first acknowledgement. Upload a report and verify Just now and the exact local time and date. Queue a report offline or sync settings and verify the time stays the same. Reconnect and verify it updates after TMSuite accepts the queued report.",
             design: {"spacing":"12px inset padding; 16px bottom margin; 4px below label; 8px between clock and value","rounded":"8px inset with a 1px border","typography":"10px uppercase bold label; 14px bold timestamp or empty-state text; 12px muted elapsed minutes on the next line"},
             colors: [{"label":"Inset","value":"#f8fafc"},{"label":"Border","value":"#e2e8f0"},{"label":"Label","value":"#94a3b8"},{"label":"Value","value":"#334155"},{"label":"Clock","value":"#6366f1"},{"label":"Elapsed Time","value":"#64748b"}]
           }
@@ -5797,6 +6215,9 @@
       panel.hidden = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.textContent = 'View UIS';
+      document.getElementById('uis-tmex-design').value = '';
+      document.getElementById('uis-rtm-controls').classList.remove('hidden');
+      applyTmexDesign();
       if (isUisEditMode) cancelUisEdits();
       clearUISHighlight();
     }
@@ -6027,7 +6448,131 @@
       document.getElementById('uis-reporting-example').textContent = REPORTING_MODE_EXAMPLES[mode];
     }
 
+    const TMEX_DESIGN_NOTES = {
+      current: "Previous layout for comparison. The collapsed card shows location availability and Sync Settings. Reporting history and upload details are one tap away.",
+      driver: "For drivers who mainly need to check location availability or refresh settings. Location Updates has a labeled row, and Sync Settings sits above the details. Upload history takes an extra tap.",
+      status: "For drivers and support teams who regularly check whether TMSuite received a report. The elapsed time is visible in the collapsed card, with the full timestamp under Show details. It adds a row to the summary.",
+      operations: "For drivers who need to spot queued uploads or Battery Saving. The collapsed card shows short indicators when relevant. Show details reveals the upload hint, threshold, and reporting interval.",
+      telemetry: "For drivers and dispatch support who need capture status, delivery time, and queued uploads at a glance. Configuration has its own section. This option also previews segmented registration and two-step consent.",
+      'telemetry-revised': "Uses the current fleet colors, shows hours and days for older updates, and brings back the full registration instructions under Need a security code?"
+    };
+
+    function isTelemetryDesign(design) {
+      return design === 'telemetry' || design === 'telemetry-revised';
+    }
+
+    function applyTmexDesign(design = 'telemetry-revised') {
+      const card = document.getElementById('reporting-card');
+      const telemetry = isTelemetryDesign(design);
+      const revised = design === 'telemetry-revised';
+      card.dataset.design = telemetry ? 'telemetry' : design;
+      card.dataset.revised = String(revised);
+      const help = document.getElementById('telemetry-code-help');
+      const steps = document.getElementById('how-it-works-card');
+      document.getElementById('telemetry-code-help-brief').classList.toggle('hidden', revised);
+      help.open = false;
+      if (revised) help.append(steps);
+      else document.getElementById('registration-card').after(steps);
+      const code = document.getElementById('security-code');
+      if (telemetry) code.removeAttribute('maxlength');
+      else code.maxLength = 6;
+      if (design && design !== 'current') document.getElementById('registration-card').before(card);
+      else document.getElementById('tmex-settings-content').append(card);
+      const availability = document.getElementById('location-reporting-availability-value');
+      if (design === 'driver') document.getElementById('reporting-driver-status').append(availability);
+      else if (telemetry) document.getElementById('telemetry-availability').append(availability);
+      else document.getElementById('collapsed-battery-saving-icon').before(availability);
+      const operations = design === 'operations';
+      const priority = document.getElementById('reporting-priority-status');
+      const pending = document.getElementById('pending-locations');
+      const battery = document.getElementById('battery-saving-status');
+      (operations ? priority : document.getElementById('last-sync-information')).append(pending);
+      const details = document.getElementById('reporting-details');
+      (operations ? priority : details).append(battery);
+      const configuration = document.getElementById('reporting-configuration');
+      const syncActions = document.getElementById('reporting-sync-actions');
+      if (telemetry) document.getElementById('telemetry-config').append(configuration, syncActions);
+      else {
+        document.getElementById('last-sync-information').before(configuration);
+        card.append(syncActions);
+      }
+      renderSettingsSyncSuccess();
+      renderLastSync();
+    }
+
+    function onTmexDesignChange() {
+      const design = document.getElementById('uis-tmex-design').value;
+      if (isUisEditMode) cancelUisEdits();
+      clearUISHighlight();
+      document.getElementById('uis-rtm-controls').classList.toggle('hidden', Boolean(design));
+      applyTmexDesign(design || undefined);
+      if (!design) {
+        renderUISDetail(false);
+        return;
+      }
+      closeAllModals();
+      if (state.demoReportingIssue === 'registration-removed') setDemoReportingIssue('none');
+      if (state.currentScreen !== 'settings' || document.getElementById('reporting-card').classList.contains('hidden')) {
+        navigateTo('settings', true);
+      }
+      renderTmexDesignPreview(design);
+    }
+
+    function renderTmexDesignPreview(design) {
+      const registration = document.getElementById('reporting-card').classList.contains('hidden');
+      const telemetry = isTelemetryDesign(design);
+      const screenPicker = telemetry ? `
+        <label class="block font-medium">Preview screen
+          <select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" onchange="navigateTo('settings', this.value === 'settings'); renderTmexDesignPreview(document.getElementById('uis-tmex-design').value)">
+            <option value="settings" ${registration ? '' : 'selected'}>TMEx Settings</option>
+            <option value="registration" ${registration ? 'selected' : ''}>TMEx Registration</option>
+          </select>
+        </label>` : '';
+      document.getElementById('uis-content').innerHTML = `
+        <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          <p class="leading-relaxed">${escUIS(TMEX_DESIGN_NOTES[design])}</p>
+          ${screenPicker}
+          ${registration && telemetry ? '<p class="text-xs text-slate-600">Use the demo security code DEMO26 to preview both consent steps.</p>' : `
+          <fieldset class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <legend class="mb-2 font-bold text-slate-900">Preview controls</legend>
+            <label class="block font-medium">Location availability
+              <select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" onchange="setDemoReportingIssue(this.value)">
+                <option value="none" ${state.demoReportingIssue === 'none' ? 'selected' : ''}>Active</option>
+                <option value="permission-off" ${state.demoReportingIssue === 'permission-off' ? 'selected' : ''}>Paused</option>
+              </select>
+            </label>
+            <label class="block font-medium">Internet connection
+              <select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" onchange="setDemoLocationConnection(this.value)">
+                <option value="online" ${state.demoLocationConnection === 'online' ? 'selected' : ''}>Online</option>
+                <option value="offline" ${state.demoLocationConnection === 'offline' ? 'selected' : ''}>Offline</option>
+              </select>
+            </label>
+            <label class="block font-medium">Battery level
+              <select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" onchange="updateDemoPower(this.value)">
+                <option value="80" ${!isBatterySaving() ? 'selected' : ''}>Above threshold</option>
+                <option value="${DEMO_LOW_BATTERY_THRESHOLD}" ${isBatterySaving() ? 'selected' : ''}>Battery Saving</option>
+              </select>
+            </label>
+            <label class="block font-medium">Web configuration
+              <select class="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2" onchange="state.demoWebReportingMode = this.value">
+                ${Object.entries(REPORTING_MODE_EXAMPLES).map(([mode, label]) =>
+                  `<option value="${mode}" ${mode === state.demoWebReportingMode ? 'selected' : ''}>${escUIS(label)}</option>`
+                ).join('')}
+              </select>
+            </label>
+          </fieldset>
+          <button type="button" class="rounded-lg border border-slate-300 px-3 py-2 font-semibold text-[#2a5d71] hover:bg-slate-50" onclick="triggerDemoLocationReport()">Capture sample location</button>
+          <p class="text-xs leading-relaxed text-slate-600">Capture while Active. Use Offline to queue a report, or Online to update Last Location Sent. Tap Sync Settings on the phone to test the selected connection and web configuration.</p>
+          `}
+        </section>`;
+    }
+
     function renderUISDetail(shouldNavigate = false) {
+      const design = document.getElementById('uis-tmex-design').value;
+      if (design) {
+        renderTmexDesignPreview(design);
+        return;
+      }
       const screenName = document.getElementById('uis-screen-select').value;
       const componentName = document.getElementById('uis-component-select').value;
       const data = UIS_DATA[screenName];
@@ -6063,7 +6608,7 @@
         showToast('Drop-Off Completed', 'ePOD successfully submitted - E0-123 - Puregold Paranaque', null, true);
       } else if (!isDockAlertPreview) {
         setTimeout(() => {
-          if (document.getElementById('uis-component-select').value !== componentName ||
+          if (document.getElementById('uis-tmex-design').value || document.getElementById('uis-component-select').value !== componentName ||
               document.getElementById('uis-screen-select').value !== screenName) return;
           ensureTripSelected();
           requestAnimationFrame(() => highlightUISComponent(componentName, screenName));
@@ -6076,6 +6621,21 @@
       }
 
       const selectedRtm = document.getElementById('uis-rtm-select').value;
+      const lastLocationPreview = selectedRtm === 'RTM-102' ? `
+        <section class="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          <label for="uis-last-location-age" class="mb-2 block font-bold">Preview Last Sent</label>
+          <select id="uis-last-location-age" class="w-full rounded border border-slate-300 p-2" onchange="previewLastLocationAge(this)">
+            <option value="">Current report timestamp</option>
+            <option value="none">Not sent yet</option>
+            <option value="0">Just now</option>
+            <option value="5">5m ago</option>
+            <option value="59">59m ago</option>
+            <option value="60">1h ago</option>
+            <option value="120">2h ago</option>
+            <option value="1440">1d ago</option>
+            <option value="4320">3d ago</option>
+          </select>
+        </section>` : '';
       const technicalSpec = RTM_TECHNICAL_SPECS[selectedRtm];
       const technicalSpecSection = technicalSpec === undefined ? '' :
         `<section class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
@@ -6083,7 +6643,7 @@
           <p class="whitespace-pre-wrap leading-relaxed">${escUIS(technicalSpec || 'No technical specification recorded in the RTM.')}</p>
         </section>`;
 
-      const reportingPreview = selectedRtm === 'RTM-103' ?
+      const reportingPreview = selectedRtm === 'RTM-104' ?
         `<section class="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
           <label for="uis-reporting-mode" class="block font-bold">Preview TMSuite Web configuration</label>
           <select id="uis-reporting-mode" class="my-2 w-full rounded-lg border border-slate-300 bg-white p-2" onchange="previewWebReportingMode(this.value)">
@@ -6106,7 +6666,7 @@
           <p class="text-xs text-slate-500">Tap Sync Settings on the prototype to try the selected connection and web configuration.</p>
         </section>` : '';
 
-      const locationStatusPreview = selectedRtm === 'RTM-101' ?
+      const locationStatusPreview = selectedRtm === 'RTM-099' ?
         `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
           <label for="uis-location-updates-status" class="block font-bold">Preview Location Updates</label>
           <select id="uis-location-updates-status" class="w-full rounded border border-slate-300 p-2" onchange="setDemoReportingIssue(this.value)">
@@ -6181,7 +6741,7 @@
           <p id="uis-dock-alert-result" class="empty:hidden text-slate-600" role="status"></p>
         </section>` : '';
 
-      content.innerHTML = reportingPreview + locationStatusPreview + issuePreview + pendingPreview + powerPreview + locationDrawerPreview + dockAlertPreview + technicalSpecSection + `
+      content.innerHTML = reportingPreview + locationStatusPreview + issuePreview + lastLocationPreview + pendingPreview + powerPreview + locationDrawerPreview + dockAlertPreview + technicalSpecSection + `
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:start;border-bottom: 1px solid #f1f5f9;padding-bottom: 12px;margin-bottom:12px;">
             <div>
@@ -6492,8 +7052,18 @@
         document.getElementById('modal-geofence-warning')?.classList.remove('hidden');
       }
 
-      if (componentName === 'Pending Locations' && !state.pendingLocationReports.length) return;
-      if (componentName === 'Battery Saving Status' && !isBatterySaving()) dynamicSelector = '#reporting-card';
+      const isTelemetry = document.getElementById('reporting-card').dataset.design === 'telemetry';
+      if (isTelemetry && componentName === 'How It Works') {
+        document.getElementById('telemetry-code-help').open = true;
+        dynamicSelector = '#telemetry-code-help';
+      }
+      if (isTelemetry && componentName === 'Pending Locations') dynamicSelector = '#telemetry-upload';
+      else if (componentName === 'Pending Locations' && !state.pendingLocationReports.length) return;
+      if (isTelemetry && componentName === 'Last Location Sent') dynamicSelector = '#telemetry-last-relative';
+      if (componentName === 'Battery Saving Status') {
+        if (!isBatterySaving()) dynamicSelector = '#reporting-card';
+        else if (isTelemetry) dynamicSelector = '#telemetry-battery-chip';
+      }
 
       setTimeout(() => highlightUISComponentElement(dynamicSelector, componentName), 120);
     }
@@ -6538,6 +7108,7 @@
       }
     }
 
+    applyTmexDesign();
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUIS(); });
   </script>
 </body>
