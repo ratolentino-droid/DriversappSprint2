@@ -787,7 +787,10 @@
           <div id="reporting-priority-status"></div>
           <section class="telemetry-only rounded-xl border border-slate-300 bg-white p-3.5" aria-label="Reporting telemetry">
             <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <h2 class="text-sm font-bold leading-tight">Location Updates</h2>
+              <h2 class="flex min-w-0 items-center gap-1.5 text-sm font-bold leading-tight">
+                <i class="fa-solid fa-location-dot shrink-0 text-indigo-500" aria-hidden="true"></i>
+                <span>Location Updates</span>
+              </h2>
               <div id="telemetry-availability" class="flex items-center gap-1.5">
                 <details id="telemetry-battery-chip" class="relative shrink-0" data-saving="false">
                   <summary class="flex cursor-pointer list-none items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800">
@@ -801,7 +804,7 @@
             </div>
             <div id="telemetry-permissions" class="hidden mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-900">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-semibold">Location access unavailable</span>
+                <span class="font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1 text-red-700" aria-hidden="true"></i>Location access unavailable</span>
                 <button type="button" aria-expanded="false" aria-controls="telemetry-permissions-help" onclick="setTelemetryPermissionsHelp(this.getAttribute('aria-expanded') === 'false')" class="rounded-md bg-red-700 px-2.5 py-2 font-bold text-white hover:bg-red-800">Fix Permissions</button>
               </div>
               <p id="telemetry-permissions-help" class="hidden mt-2">Turn on device location and allow location access for Driver’s App in Android Settings.</p>
@@ -809,26 +812,35 @@
             <div class="mt-3 grid grid-cols-2 gap-2">
               <div class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                 <p class="text-xs font-medium text-slate-600">Last sent to TMSuite</p>
-                <p id="telemetry-last-relative" class="mt-1 text-base font-bold leading-tight tabular-nums">Not sent</p>
-                <p id="telemetry-last-exact" class="mt-1 text-xs text-slate-600">Waiting for report</p>
+                <div class="mt-1 flex items-center justify-between gap-1.5">
+                  <p id="telemetry-last-relative" class="text-base font-bold leading-tight tabular-nums">Not sent</p>
+                  <i class="fa-regular fa-paper-plane shrink-0 text-xs text-slate-500" aria-hidden="true"></i>
+                </div>
+                <p id="telemetry-last-exact" class="mt-1 text-xs text-slate-600"></p>
               </div>
               <div id="telemetry-upload" class="min-w-0 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                 <p class="text-xs font-medium">Upload queue</p>
-                <p class="mt-1 text-lg font-bold leading-tight tabular-nums"><span id="telemetry-upload-count">0</span> Pending</p>
-                <p id="telemetry-upload-hint" class="mt-1 text-xs">Queue clear</p>
+                <div class="mt-1 flex items-center justify-between gap-1.5">
+                  <p class="text-base font-bold leading-tight tabular-nums"><span id="telemetry-upload-count">0</span> Pending</p>
+                  <i class="fa-solid fa-layer-group shrink-0 text-xs opacity-70" aria-hidden="true"></i>
+                </div>
+                <p id="telemetry-upload-hint" class="mt-1 text-xs"></p>
               </div>
             </div>
           </section>
           <section id="telemetry-config" class="telemetry-only mt-3 rounded-xl border border-slate-300 bg-white p-3.5" aria-label="TMSuite Web configuration">
-            <h2 class="mb-2 text-sm font-bold">TMSuite Web Configuration</h2>
-            <p class="mb-3 text-xs leading-relaxed text-slate-600">Fetches reporting rules from TMSuite Web. Does not send GPS location.</p>
+            <h2 class="mb-2 flex items-center gap-1.5 text-sm font-bold">
+              <i class="fa-solid fa-sliders shrink-0 text-indigo-500" aria-hidden="true"></i>
+              <span>TMSuite Web Configuration</span>
+            </h2>
+            <p class="mb-3 text-xs leading-relaxed text-slate-600">Fetches reporting rules from TMSuite Web.</p>
           </section>
           <div id="reporting-details" class="hidden">
             <p class="text-[11px] text-slate-500 mb-3 leading-relaxed">Reporting settings are managed in TMSuite Web.</p>
             <div id="reporting-configuration" class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4">
               <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Configuration</div>
               <div id="reporting-status" class="font-bold text-slate-700 text-sm flex items-center">
-                <i class="fa-solid fa-location-crosshairs text-indigo-500 mr-2"></i>
+                <i class="fa-solid fa-location-crosshairs text-indigo-500 mr-2" aria-hidden="true"></i>
                 <span>Distance-Based · 200 m</span>
               </div>
             </div>
@@ -3815,7 +3827,7 @@
         elapsed.textContent = '';
         summary.textContent = value.textContent;
         telemetryRelative.textContent = 'Not sent';
-        telemetryExact.textContent = 'Waiting for report';
+        telemetryExact.textContent = '';
         return;
       }
       const date = new Date(lastSyncAt);
@@ -3914,7 +3926,7 @@
       const pendingCount = state.pendingLocationReports.length;
       document.getElementById('telemetry-upload').dataset.pending = String(pendingCount > 0);
       document.getElementById('telemetry-upload-count').textContent = pendingCount;
-      document.getElementById('telemetry-upload-hint').textContent = pendingCount === 0 ? 'Queue clear' :
+      document.getElementById('telemetry-upload-hint').textContent = pendingCount === 0 ? '' :
         state.demoLocationConnection === 'offline' ? 'Waiting for connection' : 'Waiting to upload';
       const button = document.getElementById('btn-sync-settings');
       button.disabled = state.isSyncingSettings;
@@ -4444,8 +4456,8 @@
       "RTM-099": "Condition:\n- Show Active or Paused beside Location Updates. Show Last Sent and Upload Queue side by side.\n- If Battery Saving is active, show its interval chip beside the location status.\n- Keep Sync Settings and its feedback in the TMSuite Web Configuration card.",
       "RTM-100": "Condition:\n- If the app can capture location, display Active.\n- If device location is off or the app lacks location permission, display Paused and show Fix Permissions. The action shows directions to enable device location and allow app location access in Android Settings.\n- An internet outage alone shall not change the status. Display queued uploads under Upload Queue (RTM-103).",
       "RTM-101": "Condition:\n- When the battery reaches the configured Low Battery Threshold, apply the Low Battery Tracking Interval configured in TMSuite.\n- Resume the standard reporting interval once the battery is above the threshold.\n- While Battery Saving is active, display the reporting interval in a header chip. Tapping the chip shows the threshold and interval.",
-      "RTM-102": "Condition:\n- Update Last Sent after TMSuite accepts a location report.\n- Before the first upload, show “Not sent” and “Waiting for report”.\n- Show “Just now” under one minute, whole minutes through 59 minutes, whole hours from 60 minutes, and whole days from 24 hours.\n- Display the exact local time and date below the relative time, including the year.",
-      "RTM-103": "Condition:\n- Display 0 Pending and “Queue clear” when the queue is empty.\n- When reports are queued and the device is offline, display the count and “Waiting for connection”.\n- Retry queued reports when connectivity returns and reduce the count as TMSuite accepts them.",
+      "RTM-102": "Condition:\n- Update Last Sent after TMSuite accepts a location report.\n- Before the first upload, show “Not sent”.\n- Show “Just now” under one minute, whole minutes through 59 minutes, whole hours from 60 minutes, and whole days from 24 hours.\n- Display the exact local time and date below the relative time, including the year.",
+      "RTM-103": "Condition:\n- Display 0 Pending when the queue is empty.\n- When reports are queued and the device is offline, display the count and “Waiting for connection”.\n- Retry queued reports when connectivity returns and reduce the count as TMSuite accepts them.",
       "RTM-104": "Condition:\n- Clicking Sync Settings shall retrieve/apply the latest configuration from TMSuite.\n- Supported modes:\n  • Time-Based\n  • Distance-Based\n  • Either Condition\n  • Both Conditions\n- While the request is in progress, display “Syncing…” on the button.\n- On success, apply the updated settings and show the time since the successful sync below the button. Show “Just now” under one minute, whole minutes through 59 minutes, whole hours from 60 minutes, and whole days from 24 hours.\n- Sync Settings shall not send or queue a location report or update Last Location Sent.\n- If offline, keep the current settings and show “Settings could not be refreshed. Reconnect and try again.” below the button.",
       "RTM-105": "Conditions:\n- Disable the button during a sync. Re-enable the button when the sync finishes.\n- Automatic reporting continues to follow RTM-101.\n- If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-104.",
       "RTM-106": "Condition:\n- Status shall display Registered for a successfully registered device.\n- Display the registered device's IMEI.",
@@ -4893,7 +4905,7 @@
           },
           "Pending Locations": {
             type: "Read-only count",
-            description: "Show Upload Queue beside Last Sent. Display Queue clear at zero and Waiting for connection when reports are queued offline.",
+            description: "Show Upload Queue beside Last Sent. Display 0 Pending when empty and Waiting for connection when reports are queued offline.",
             rules: "Queue each captured report once. Retry queued reports automatically when the internet connection recovers. Reduce the count only when TMSuite acknowledges a report. Retain failed retries and show 0 Pending when the queue clears.",
             qaNotes: "Select Offline and trigger a location report. Verify one report is pending and Last Location Sent is unchanged. Tap Sync Settings and verify the count stays at one. Select Online and verify the report uploads automatically, the queue returns to zero, and Last Sent updates.",
             design: { spacing: "8px gap between telemetry cells; 10px cell padding", rounded: "8px telemetry cell radius", typography: "12px label and 18px bold count with tabular digits" },
