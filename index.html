@@ -505,6 +505,10 @@
             <p class="mt-1 text-xs text-slate-400">ePOD successfully submitted - E0-123 - Puregold Paranaque</p>
           </div>
           <div id="battery-saving-os-notification" class="hidden mb-3 rounded-2xl border border-slate-700 bg-slate-800/80 p-4 shadow-lg" role="status">
+            <div class="mb-2 flex items-center gap-2">
+              <span class="flex h-5 w-5 items-center justify-center rounded bg-[#2a5d71] shadow-inner"><i class="fa-solid fa-truck-fast text-[9px] text-white" aria-hidden="true"></i></span>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Driver's App</span>
+            </div>
             <div class="flex items-start gap-3">
               <i class="fa-solid fa-battery-quarter mt-0.5 text-amber-300" aria-hidden="true"></i>
               <div>
@@ -4561,7 +4565,7 @@
           },
           "Battery Saving Drawer Notification": {
             type: "Persistent device notification",
-            description: "Show Battery Saving Enabled and the active reporting interval in the device notification drawer while Battery Saving is active.",
+            description: "Show the Driver’s App name and logo above Battery Saving Enabled and the active reporting interval in the device notification drawer.",
             behavior: "Post one persistent entry at or below the configured threshold and remove it automatically when the battery rises above it.",
             interaction: "Open the device notification drawer to view the active interval.",
             rules: "Keep the same entry while charging or while the battery stays at or below the threshold. Keep trip notifications separate.",
