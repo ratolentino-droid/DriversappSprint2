@@ -9,6 +9,8 @@
   
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    #view-settings:has(#registered-state.hidden) #unregister-device-preview { display: none; }
+    #unregister-device-preview summary::-webkit-details-marker { display: none; }
     #view-settings:has(#reporting-card:is([data-design="driver"], [data-design="status"], [data-design="operations"]):not(.hidden)) {
       background: #edf3f5;
     }
@@ -695,6 +697,14 @@
           </button>
           <h1 id="settings-page-title" class="font-bold text-lg tracking-wide">TMEx Registration</h1>
         </div>
+        <details id="unregister-device-preview" class="relative">
+          <summary class="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-lg hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Device options">
+            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 top-full z-20 mt-1 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+            <button type="button" onclick="openUnregisterDeviceConfirmation()" class="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50">Unregister device</button>
+          </div>
+        </details>
       </header>
 
       <div id="tmex-settings-content" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 pb-24">
@@ -1438,6 +1448,17 @@
     </div>
 
     </div>
+    <div id="modal-unregister-device" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-5" role="dialog" aria-modal="true" aria-labelledby="unregister-device-title" aria-describedby="unregister-device-description" onkeydown="if (event.key === 'Escape') { event.stopPropagation(); closeUnregisterDeviceConfirmation(); }">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-5 text-left shadow-xl">
+        <h2 id="unregister-device-title" class="text-lg font-bold text-slate-900">Unregister this device?</h2>
+        <p id="unregister-device-description" class="mt-2 text-sm leading-relaxed text-slate-600">You’ll return to TMEx Registration and need a security code to register again.</p>
+        <p id="unregister-device-error" class="mt-2 text-sm text-red-700 empty:hidden" role="alert"></p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button id="btn-cancel-unregister" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" onclick="closeUnregisterDeviceConfirmation()">Cancel</button>
+          <button type="button" class="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800" onclick="confirmUnregisterDevicePreview()">OK</button>
+        </div>
+      </div>
+    </div>
     <!-- MODAL: REGISTRATION SUCCESS -->
     <div id="modal-registration-success" class="hidden absolute inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
       <div class="w-full max-w-xs bg-white rounded-3xl p-6 shadow-2xl relative overflow-hidden flex flex-col items-center space-y-4">
@@ -1542,10 +1563,11 @@
           <option value="RTM-105">RTM-105 (Sync Settings Availability)</option>
           <option value="RTM-106">RTM-106 (Device Status)</option>
           <option value="RTM-107">RTM-107 (Device ID Visibility)</option>
-          <option value="RTM-108">RTM-108 (Location Updates Drawer Notification)</option>
-          <option value="RTM-109">RTM-109 (Battery Saving Notification)</option>
-          <option value="RTM-110">RTM-110 (Drop-Off Completion Notifications)</option>
-          <option value="RTM-111">RTM-111 (Sound and Vibration Reminder)</option>
+        <option value="RTM-108">RTM-108 (Unregister Device)</option>
+        <option value="RTM-109">RTM-109 (Location Updates Drawer Notification)</option>
+          <option value="RTM-110">RTM-110 (Battery Saving Notification)</option>
+          <option value="RTM-111">RTM-111 (Drop-Off Completion Notifications)</option>
+          <option value="RTM-112">RTM-112 (Sound and Vibration Reminder)</option>
         </select>
       </div>
 
@@ -3494,6 +3516,7 @@
     }
 
     function navigateTo(screen, settingsPreview) {
+      document.getElementById('unregister-device-preview').open = false;
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active', 'animate-app-launch'));
       const targetEl = document.getElementById(`view-${screen}`);
       if (targetEl) targetEl.classList.add('active');
@@ -4466,16 +4489,18 @@
       "RTM-105": "Conditions:\n- Disable the button during a sync. Re-enable the button when the sync finishes.\n- Automatic reporting continues to follow RTM-101.\n- If offline, keep the current settings and prompt the user to reconnect and try again, as specified in RTM-104.",
       "RTM-106": "Condition:\n- Status shall display Registered for a successfully registered device.\n- Display the registered device's IMEI.",
       "RTM-107": "Condition:\n- Masked: Display only the last 4 characters of the Device ID.\n- Unmasked: Display the complete Device ID.\n- Masking shall be the default state.",
-      "RTM-108": "Condition:\n- Update the same drawer entry based on the Location Updates status in RTM-100.\n- If location updates are active, display “Location Updates Active”.\n- If location updates are paused, display “Location Updates Paused” and show “Check location settings.”\n- Tapping the notification shall open TMEx Settings.",
-      "RTM-109": "- At or below the configured Low Battery Threshold, show one drawer entry and keep it visible while Battery Saving is active, including while charging.\n- Remove only the Battery Saving entry when the battery rises above the threshold.",
-      "RTM-110": "- When the driver successfully submits the required ePOD for a specific drop-off in a multiple-drop-off trip and other drop-offs remain incomplete, the system shall generate a Drop-Off Completed notification.\n- The system shall mark only the corresponding drop-off as Completed while the trip remains Ongoing.\n- Upon successful completion of the last remaining drop-off, the system shall generate a Trip Completed notification instead. Refer to RTM-078-09.\n- If the ePOD submission fails, validation is unsuccessful, or submission is not completed, the system shall not generate a Drop-Off Completed notification.\n\nBackend:\n- Create the alert notification",
-      "RTM-111": "Condition:\n- Check the device’s sound and vibration settings when the app opens or returns to the foreground.\n- If both are off, show “Sound and vibration are off” with “Turn on sound or vibration to notice alerts.”\n- Open settings → Open the device sound and vibration settings.\n- Not now → Dismiss the reminder.\n- Show the reminder once per app session while both remain off. Reset it when either is turned on."
+      "RTM-108": "Condition:\n- In TMEx Settings, show Device options in the upper-right corner. The menu includes Unregister device.\n- Selecting Unregister device opens the centered “Unregister this device?” confirmation with OK and Cancel.\n- Cancel → Close the dialog and keep the device registered.\n- OK → Request device unregistration. After success, return to TMEx Registration.\n- If unregistration fails, retain the registration and display a retry message.",
+      "RTM-109": "Condition:\n- Update the same drawer entry based on the Location Updates status in RTM-100.\n- If location updates are active, display “Location Updates Active”.\n- If location updates are paused, display “Location Updates Paused” and show “Check location settings.”\n- Tapping the notification shall open TMEx Settings.",
+      "RTM-110": "- At or below the configured Low Battery Threshold, show one drawer entry and keep it visible while Battery Saving is active, including while charging.\n- Remove only the Battery Saving entry when the battery rises above the threshold.",
+      "RTM-111": "- When the driver successfully submits the required ePOD for a specific drop-off in a multiple-drop-off trip and other drop-offs remain incomplete, the system shall generate a Drop-Off Completed notification.\n- The system shall mark only the corresponding drop-off as Completed while the trip remains Ongoing.\n- Upon successful completion of the last remaining drop-off, the system shall generate a Trip Completed notification instead. Refer to RTM-078-09.\n- If the ePOD submission fails, validation is unsuccessful, or submission is not completed, the system shall not generate a Drop-Off Completed notification.\n\nBackend:\n- Create the alert notification",
+      "RTM-112": "Condition:\n- Check the device’s sound and vibration settings when the app opens or returns to the foreground.\n- If both are off, show “Sound and vibration are off” with “Turn on sound or vibration to notice alerts.”\n- Open settings → Open the device sound and vibration settings.\n- Not now → Dismiss the reminder.\n- Show the reminder once per app session while both remain off. Reset it when either is turned on."
     };
 
     const RTM_MAPPING = {
       "RTM-103": { "TMEx Settings": ["Pending Locations"] },
-      "RTM-108": { "Android Launcher": ["Location Updates Drawer Notification"] },
-      "RTM-109": { "Android Launcher": ["Battery Saving Drawer Notification"], "TMEx Settings": ["Battery Saving Notification"] },
+      "RTM-108": { "TMEx Settings": ["Unregister Device"] },
+      "RTM-109": { "Android Launcher": ["Location Updates Drawer Notification"] },
+      "RTM-110": { "Android Launcher": ["Battery Saving Drawer Notification"], "TMEx Settings": ["Battery Saving Notification"] },
       "RTM-075-01": { "Menu": ["Trip Navigation Link"] },
       "RTM-075-02": { "Menu": ["Count badge"] },
       "RTM-093": { "Menu": ["Settings Gear Icon"] },
@@ -4492,8 +4517,8 @@
       "RTM-105": { "TMEx Settings": ["Sync Settings Availability"] },
       "RTM-101": { "TMEx Settings": ["Battery Saving Status"] },
       "RTM-102": { "TMEx Settings": ["Last Location Sent", "Pending Locations"] },
-      "RTM-111": { "Any app screen": ["Sound and Vibration Reminder"] },
-      "RTM-110": {
+      "RTM-112": { "Any app screen": ["Sound and Vibration Reminder"] },
+      "RTM-111": {
         "Notification": ["Notification Card: Drop-Off Completed", "Notification Card: Trip Completed", "App Toast Notification Banner"],
         "Android Launcher": ["Drop-Off Completed Drawer Notification", "Push Notification Alert", "Persistent OS Notification"]
       },
@@ -4611,7 +4636,7 @@
         }
       },
       "Notification": {
-        purpose: "In-app notification history and alerts for trip events, including individual drop-off completion (RTM-110) and return navigation to the Trips module (RTM-078-09).",
+        purpose: "In-app notification history and alerts for trip events, including individual drop-off completion (RTM-111) and return navigation to the Trips module (RTM-078-09).",
         components: {
           "Notification Page Header": {
             type: "Screen Header",
@@ -4834,6 +4859,27 @@
             "qaNotes": "Open TMEx Settings and verify the Registered badge and the matching masked Device ID. Open TMEx Registration for an unregistered device and verify both are hidden.",
             design: {"spacing":"16px card padding; 12px ID inset padding; badge padding 2px vertically and 8px horizontally","rounded":"12px card; 8px ID inset; pill badge","typography":"14px bold heading; 9px uppercase bold badge; 10px uppercase ID label; 14px bold monospace ID"},
             colors: [{"label":"Card","value":"#ffffff"},{"label":"Border","value":"#e2e8f0"},{"label":"ID inset","value":"#f8fafc"},{"label":"ID","value":"#334155"},{"label":"Badge","value":"#d1fae5"},{"label":"Badge text","value":"#047857"}]
+          },
+          "Unregister Device": {
+            type: "Device action",
+            description: "Unregister the current device and return to TMEx Registration.",
+            interaction: "Open Device options in the upper-right corner, then select Unregister device. Tap Cancel to stay on Settings or OK to open Registration.",
+            qaNotes: "Verify Cancel keeps the device registered. With the simulated connection offline, tap OK and verify the retry message. Set it online and tap OK to verify TMEx Registration opens. Use Reset preview to try again.",
+            design: {
+              spacing: "Place the vertical ellipsis in the upper-right of TMEx Settings with a 44px touch target. Right-align the 176px menu under the icon. Center the dialog with 20px screen insets and 20px card padding. Right-align Cancel and OK with an 8px gap.",
+              rounded: "8px menu and buttons. Use a 16px radius and shadow for the confirmation card.",
+              typography: "18px bold dialog title, 14px body and retry message, and 14px semibold menu and button labels."
+            },
+            colors: [
+              { label: "Header", value: "#2a5d71" },
+              { label: "Options icon and OK text", value: "#ffffff" },
+              { label: "Menu and dialog", value: "#ffffff" },
+              { label: "Backdrop at 75% opacity", value: "#020617" },
+              { label: "Dialog title", value: "#0f172a" },
+              { label: "Dialog body", value: "#475569" },
+              { label: "Cancel text", value: "#334155" },
+              { label: "Unregister action, OK background, and retry message", value: "#b91c1c" }
+            ]
           },
           "Device ID Visibility Toggle": {
             "type": "Toggle",
@@ -6443,7 +6489,7 @@
       if (isUisEditMode) cancelUisEdits();
       clearUISHighlight();
       const id = document.getElementById("uis-rtm-select").value;
-      populateScreens(null, /^RTM-(09[3-9]|10[0-9]|11[01])$/.test(id));
+      populateScreens(null, /^RTM-(09[3-9]|10[0-9]|11[0-2])$/.test(id));
     }
     function onUISScreenChange() { 
       if (isUisEditMode) cancelUisEdits();
@@ -6583,6 +6629,36 @@
         </section>`;
     }
 
+    function showUnregisterDevicePreview() {
+      closeUnregisterDeviceConfirmation(false);
+      navigateTo('settings', true);
+      document.getElementById('unregister-device-preview').open = false;
+    }
+
+    function openUnregisterDeviceConfirmation() {
+      document.getElementById('unregister-device-preview').open = false;
+      document.getElementById('unregister-device-error').textContent = '';
+      document.getElementById('modal-unregister-device').classList.remove('hidden');
+      document.getElementById('btn-cancel-unregister').focus();
+    }
+
+    function closeUnregisterDeviceConfirmation(restoreFocus = true) {
+      document.getElementById('modal-unregister-device').classList.add('hidden');
+      if (restoreFocus) document.querySelector('#unregister-device-preview summary').focus();
+    }
+
+    function confirmUnregisterDevicePreview() {
+      const connection = document.getElementById('uis-unregister-connection');
+      const simulated = connection && !document.getElementById('uis-panel').hidden;
+      if ((simulated ? connection.value : state.demoLocationConnection) === 'offline') {
+        document.getElementById('unregister-device-error').textContent = 'Could not unregister this device. Reconnect and try again.';
+        return;
+      }
+      closeUnregisterDeviceConfirmation(false);
+      if (simulated) navigateTo('settings', false);
+      else setDemoReportingIssue('registration-removed');
+    }
+
     function renderUISDetail(shouldNavigate = false) {
       const design = document.getElementById('uis-tmex-design').value;
       if (design) {
@@ -6603,10 +6679,13 @@
       const isLocationDrawer = componentName === 'Location Updates Drawer Notification';
       const isDropOffDrawer = componentName === 'Drop-Off Completed Drawer Notification';
       const isDockAlertPreview = componentName === 'Sound and Vibration Reminder';
-      if (shouldNavigate && !isBatteryDrawer && !isLocationDrawer && !isDropOffDrawer) navigateToUisScreen(screenName);
+      const isUnregisterPreview = componentName === 'Unregister Device';
+      if (shouldNavigate && !isBatteryDrawer && !isLocationDrawer && !isDropOffDrawer && !isUnregisterPreview) navigateToUisScreen(screenName);
       clearUISHighlight();
       const isUisOpen = !document.getElementById('uis-panel').hidden;
-      if ((isBatteryDrawer || isLocationDrawer || isDropOffDrawer) && isUisOpen) {
+      if (isUnregisterPreview && isUisOpen) {
+        showUnregisterDevicePreview();
+      } else if ((isBatteryDrawer || isLocationDrawer || isDropOffDrawer) && isUisOpen) {
         closeAllModals();
         if (state.currentScreen !== 'launcher') navigateTo('launcher');
         if (isBatteryDrawer) {
@@ -6757,7 +6836,16 @@
           <p id="uis-dock-alert-result" class="empty:hidden text-slate-600" role="status"></p>
         </section>` : '';
 
-      content.innerHTML = reportingPreview + locationStatusPreview + issuePreview + lastLocationPreview + pendingPreview + powerPreview + locationDrawerPreview + dockAlertPreview + technicalSpecSection + `
+      const unregisterPreview = isUnregisterPreview ?
+        `<section class="space-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+          <label for="uis-unregister-connection" class="block font-bold">Simulated connection</label>
+          <select id="uis-unregister-connection" class="w-full rounded border border-slate-300 p-2">
+            <option value="online">Online</option>
+            <option value="offline">Offline</option>
+          </select>
+          <button type="button" class="rounded-lg border border-slate-300 px-3 py-2 font-semibold text-[#2a5d71]" onclick="showUnregisterDevicePreview()">Reset preview</button>
+        </section>` : '';
+      content.innerHTML = reportingPreview + locationStatusPreview + issuePreview + lastLocationPreview + pendingPreview + powerPreview + locationDrawerPreview + dockAlertPreview + unregisterPreview + technicalSpecSection + `
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:start;border-bottom: 1px solid #f1f5f9;padding-bottom: 12px;margin-bottom:12px;">
             <div>
@@ -6904,6 +6992,9 @@
     }
 
     function clearUISHighlight() {
+      closeUnregisterDeviceConfirmation(false);
+      const unregister = document.getElementById('unregister-device-preview');
+      unregister.open = false;
       closeDockAlertPreview(false);
       if (isUisToastPreview) hideToast();
       for (const id of ['location-updates-drawer-preview', 'drop-off-completed-drawer-preview']) {
